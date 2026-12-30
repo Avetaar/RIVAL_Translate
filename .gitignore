@@ -1,0 +1,26 @@
+# بايثون
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.log
+
+# إعدادات محلية وأسرار (لا تُرفع أبدًا)
+RIVAL_settings.json
+*.secrets.json
+.env
+.env.*
+secrets/
+
+# مخرجات وأدوات
+build/
+dist/
+*.egg-info/
+node_modules/
+.gradle/
+*.apk
+*.aab
+captures/
+output/
+recordings/
