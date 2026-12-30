@@ -33,8 +33,8 @@ class MlKitTranslationEngine : TranslationEngine {
         return translators.getOrPut(key) {
             Translation.getClient(
                 TranslatorOptions.Builder()
-                    .setSourceLanguage(TranslateLanguage.fromLanguageTag(sourceLanguage))
-                    .setTargetLanguage(TranslateLanguage.fromLanguageTag(targetLanguage))
+                    .setSourceLanguage(TranslateLanguage.fromLanguageTag(sourceLanguage) ?: sourceLanguage)
+                    .setTargetLanguage(TranslateLanguage.fromLanguageTag(targetLanguage) ?: targetLanguage)
                     .build()
             )
         }
