@@ -6,6 +6,11 @@
 
 **الإصدار:** 0.0.1
 
+## التنزيل
+
+- **APK (0.0.1):** [RIVAL_Translate-0.0.1.apk](https://github.com/Avetaar/RIVAL_Translate/releases/download/v0.0.1/RIVAL_Translate-0.0.1.apk)
+- **الإصدارات:** https://github.com/Avetaar/RIVAL_Translate/releases
+
 ## المزايا
 
 - ترجمة فورية أثناء الكتابة بين أي لغتين منزّلتين.
