@@ -2,5 +2,5 @@
 <!-- © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival | Official Channel: https://t.me/RivalStudio -->
 <resources>
     <color name="rival_background">#141416</color>
-    <color name="ic_launcher_background">#141416</color>
+    <color name="ic_launcher_background">#000000</color>
 </resources>
