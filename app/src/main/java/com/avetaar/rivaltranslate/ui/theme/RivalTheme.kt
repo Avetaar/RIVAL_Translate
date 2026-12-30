@@ -1,6 +1,7 @@
 package com.avetaar.rivaltranslate.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -10,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.avetaar.rivaltranslate.data.ThemeMode
 
+/**
+ * Colour tokens for the app identity: a near-black screen with a signal-teal accent and a rare
+ * amber touch in dark mode, and a cool light paper surface with a deep navy accent in light mode.
+ */
 @Immutable
 data class AuroraColors(
     val backgroundTop: Color,
@@ -35,6 +39,7 @@ data class AuroraColors(
     val accent: Color,
     val accentDeep: Color,
     val accentPale: Color,
+    val onAccent: Color,
     val ready: Color,
     val danger: Color,
     val scrim: Color,
@@ -42,41 +47,43 @@ data class AuroraColors(
 )
 
 private val DarkAurora = AuroraColors(
-    backgroundTop = Color(0xFF1D1216),
-    backgroundBottom = Color(0xFF121214),
-    glow = Color(0xFFFF3B30),
-    glass = Color(0x14FFFFFF),
-    glassStrong = Color(0x26FFFFFF),
-    glassBorder = Color(0x2BFFFFFF),
-    field = Color(0xFF2A2A30),
-    textPrimary = Color(0xFFFFFFFF),
-    textSecondary = Color(0xFFE0A199),
-    textTertiary = Color(0xFF9C8D8B),
-    accent = Color(0xFFFF3B30),
-    accentDeep = Color(0xFFB71C1C),
-    accentPale = Color(0xFF6C0303),
-    ready = Color(0xFF4CD7A5),
-    danger = Color(0xFFFF5C4F),
+    backgroundTop = Color(0xFF0E1B21),
+    backgroundBottom = Color(0xFF050608),
+    glow = Color(0xFF0095AE),
+    glass = Color(0x12FFFFFF),
+    glassStrong = Color(0x24FFFFFF),
+    glassBorder = Color(0x24FFFFFF),
+    field = Color(0xFF182226),
+    textPrimary = Color(0xFFDDEAEE),
+    textSecondary = Color(0xFFA8BEC6),
+    textTertiary = Color(0xFF6F8289),
+    accent = Color(0xFF0095AE),
+    accentDeep = Color(0xFF00536A),
+    accentPale = Color(0xFF004A5E),
+    onAccent = Color(0xFFE9FBFF),
+    ready = Color(0xFFFFA726),
+    danger = Color(0xFFFFB4AB),
     scrim = Color(0xB3000000),
     isDark = true,
 )
 
 private val LightAurora = AuroraColors(
-    backgroundTop = Color(0xFFFAFAFA),
-    backgroundBottom = Color(0xFFF3EDEC),
-    glow = Color(0xFFFF3B30),
+    backgroundTop = Color(0xFFF6FAFD),
+    backgroundBottom = Color(0xFFE6EDF2),
+    glow = Color(0xFF0095AE),
     glass = Color(0xB8FFFFFF),
     glassStrong = Color(0xE6FFFFFF),
-    glassBorder = Color(0x1F1B1B1B),
-    field = Color(0xFFF1F1F1),
-    textPrimary = Color(0xFF1B1B1B),
-    textSecondary = Color(0xFF5D4040),
-    textTertiary = Color(0xFF8C7B7B),
-    accent = Color(0xFFB71C1C),
-    accentDeep = Color(0xFF8B0000),
-    accentPale = Color(0xFFFFC2B8),
-    ready = Color(0xFF1F8A63),
-    danger = Color(0xFFB3261E),
+    glassBorder = Color(0x1F171D21),
+    field = Color(0xFFDBE4EA),
+    textPrimary = Color(0xFF171D21),
+    textSecondary = Color(0xFF3F484E),
+    textTertiary = Color(0xFF6F767C),
+    accent = Color(0xFF003A66),
+    accentDeep = Color(0xFF003557),
+    accentPale = Color(0xFFCAE6FF),
+    onAccent = Color(0xFFFFFFFF),
+    ready = Color(0xFF995900),
+    danger = Color(0xFFBA1A1A),
     scrim = Color(0x59000000),
     isDark = false,
 )
@@ -114,7 +121,7 @@ fun RivalTranslateTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
     val colorScheme = if (dark) {
         darkColorScheme(
             primary = aurora.accent,
-            onPrimary = Color.White,
+            onPrimary = aurora.onAccent,
             secondary = aurora.textSecondary,
             background = aurora.backgroundBottom,
             onBackground = aurora.textPrimary,
@@ -124,12 +131,12 @@ fun RivalTranslateTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
             surfaceVariant = aurora.field,
             onSurfaceVariant = aurora.textSecondary,
             error = aurora.danger,
-            onError = Color.White,
+            onError = Color(0xFF3A0909),
         )
     } else {
         lightColorScheme(
             primary = aurora.accent,
-            onPrimary = Color.White,
+            onPrimary = aurora.onAccent,
             secondary = aurora.textSecondary,
             background = aurora.backgroundTop,
             onBackground = aurora.textPrimary,

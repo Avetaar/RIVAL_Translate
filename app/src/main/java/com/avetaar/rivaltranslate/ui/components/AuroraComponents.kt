@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.RivalTab
@@ -147,10 +148,10 @@ fun AuroraPrimaryButton(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge)
+            Text(text, color = colors.onAccent, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -188,6 +189,7 @@ fun AuroraCapsule(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
 ) {
     val colors = LocalAuroraColors.current
     val shape = CircleShape
@@ -197,7 +199,7 @@ fun AuroraCapsule(
         else -> Brush.horizontalGradient(listOf(colors.glass, colors.glass))
     }
     val contentColor = when {
-        selected && colors.isDark -> Color.White
+        selected && colors.isDark -> colors.onAccent
         selected -> colors.textPrimary
         else -> colors.textSecondary
     }
@@ -208,13 +210,13 @@ fun AuroraCapsule(
             .background(background)
             .border(1.dp, if (selected) colors.accent.copy(alpha = 0.5f) else colors.glassBorder, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
+            style = textStyle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -257,7 +259,7 @@ private fun BottomBarItem(tab: RivalTab, active: Boolean, onClick: () -> Unit) {
         RivalTab.Languages -> Icons.Outlined.Language
         RivalTab.History -> Icons.Outlined.History
     }
-    val contentColor = if (active) Color.White else colors.textSecondary
+    val contentColor = if (active) colors.onAccent else colors.textSecondary
     Row(
         modifier = Modifier
             .clip(CircleShape)

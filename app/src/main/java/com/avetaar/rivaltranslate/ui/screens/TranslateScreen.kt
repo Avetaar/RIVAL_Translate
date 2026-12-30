@@ -1,0 +1,313 @@
+package com.avetaar.rivaltranslate.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.avetaar.rivaltranslate.AppUiState
+import com.avetaar.rivaltranslate.engine.LanguageCatalog
+import com.avetaar.rivaltranslate.ui.RivalText
+import com.avetaar.rivaltranslate.ui.components.AuroraPrimaryButton
+import com.avetaar.rivaltranslate.ui.components.GlassCard
+import com.avetaar.rivaltranslate.ui.copyToClipboard
+import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+
+@Composable
+fun TranslateScreen(
+    state: AppUiState,
+    onInputChange: (String) -> Unit,
+    onPickSource: () -> Unit,
+    onPickTarget: () -> Unit,
+    onSwap: () -> Unit,
+    onClear: () -> Unit,
+    onDownloadPacks: (List<String>) -> Unit,
+    onOpenLanguages: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalAuroraColors.current
+    val context = LocalContext.current
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp)
+            .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LanguageChip(
+                name = LanguageCatalog.nameOf(state.sourceLanguage),
+                onClick = onPickSource,
+                modifier = Modifier.weight(1f),
+            )
+            SwapButton(onClick = onSwap)
+            LanguageChip(
+                name = LanguageCatalog.nameOf(state.targetLanguage),
+                onClick = onPickTarget,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        if (state.downloadedPacks.isEmpty() && !state.packsLoading) {
+            GlassCard {
+                Text(
+                    text = RivalText.NO_PACKS_TITLE,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = RivalText.NO_PACKS_BODY,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textTertiary,
+                )
+                Spacer(Modifier.height(14.dp))
+                AuroraPrimaryButton(
+                    text = RivalText.NO_PACKS_ACTION,
+                    onClick = onOpenLanguages,
+                    icon = Icons.Outlined.Download,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        GlassCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = RivalText.SOURCE_LABEL,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textTertiary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.inputText.isNotEmpty()) {
+                    IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = RivalText.CLEAR_INPUT,
+                            tint = colors.textTertiary,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            BasicTextField(
+                value = state.inputText,
+                onValueChange = onInputChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 96.dp),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
+                cursorBrush = SolidColor(colors.accent),
+                decorationBox = { inner ->
+                    if (state.inputText.isEmpty()) {
+                        Text(
+                            text = RivalText.SOURCE_PLACEHOLDER,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.textTertiary,
+                        )
+                    }
+                    inner()
+                },
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "${state.inputText.length} ${RivalText.CHARACTERS}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textTertiary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.isTranslating) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(15.dp),
+                        color = colors.accent,
+                        strokeWidth = 2.dp,
+                    )
+                }
+            }
+        }
+
+        if (state.inputText.isNotBlank() && state.missingPacks.isNotEmpty()) {
+            MissingPacksCard(
+                missing = state.missingPacks,
+                downloading = state.downloadingPacks,
+                onDownload = { onDownloadPacks(state.missingPacks) },
+            )
+        } else {
+            OutputCard(
+                text = state.translatedText,
+                onCopy = { copyToClipboard(context, state.translatedText) },
+            )
+        }
+
+        if (state.errorMessage != null) {
+            Text(
+                text = RivalText.ERROR_PREFIX + state.errorMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.danger,
+            )
+        }
+
+        Spacer(Modifier.height(124.dp))
+    }
+}
+
+@Composable
+private fun LanguageChip(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalAuroraColors.current
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(colors.glass)
+            .border(1.dp, colors.glassBorder, CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Outlined.ArrowDropDown,
+            contentDescription = null,
+            tint = colors.textTertiary,
+        )
+    }
+}
+
+@Composable
+private fun SwapButton(onClick: () -> Unit) {
+    val colors = LocalAuroraColors.current
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(colors.glassStrong)
+            .border(1.dp, colors.glassBorder, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.SwapHoriz,
+            contentDescription = RivalText.SWAP_LANGUAGES,
+            tint = colors.accent,
+        )
+    }
+}
+
+@Composable
+private fun OutputCard(text: String, onCopy: () -> Unit) {
+    val colors = LocalAuroraColors.current
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = RivalText.OUTPUT_LABEL,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textTertiary,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onCopy, enabled = text.isNotBlank(), modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = RivalText.COPY,
+                    tint = if (text.isNotBlank()) colors.accent else colors.textTertiary.copy(alpha = 0.45f),
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (text.isBlank()) RivalText.OUTPUT_PLACEHOLDER else text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (text.isBlank()) colors.textTertiary else colors.textPrimary,
+        )
+    }
+}
+
+@Composable
+private fun MissingPacksCard(missing: List<String>, downloading: Set<String>, onDownload: () -> Unit) {
+    val colors = LocalAuroraColors.current
+    GlassCard {
+        Text(
+            text = RivalText.MISSING_PACKS_TITLE,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = missing.joinToString(separator = " · ") { LanguageCatalog.nameOf(it) },
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+        Spacer(Modifier.height(14.dp))
+        if (missing.any { it in downloading }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    color = colors.accent,
+                    strokeWidth = 2.dp,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = RivalText.PACK_DOWNLOADING,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                )
+            }
+        } else {
+            AuroraPrimaryButton(
+                text = RivalText.MISSING_PACKS_ACTION,
+                onClick = onDownload,
+                icon = Icons.Outlined.Download,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
