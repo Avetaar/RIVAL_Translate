@@ -1,0 +1,39 @@
+package com.avetaar.rivaltranslate.data
+
+import android.content.Context
+
+enum class ThemeMode { Dark, Light, System }
+
+class SettingsRepository(context: Context) {
+
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun themeMode(): ThemeMode {
+        val stored = prefs.getInt(KEY_THEME_MODE, ThemeMode.values().size)
+        return ThemeMode.values().getOrNull(stored) ?: ThemeMode.Dark
+    }
+
+    fun saveThemeMode(mode: ThemeMode) {
+        prefs.edit().putInt(KEY_THEME_MODE, mode.ordinal).apply()
+    }
+
+    fun sourceLanguage(): String = prefs.getString(KEY_SOURCE_LANGUAGE, DEFAULT_SOURCE) ?: DEFAULT_SOURCE
+
+    fun targetLanguage(): String = prefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET) ?: DEFAULT_TARGET
+
+    fun saveLanguagePair(sourceLanguage: String, targetLanguage: String) {
+        prefs.edit()
+            .putString(KEY_SOURCE_LANGUAGE, sourceLanguage)
+            .putString(KEY_TARGET_LANGUAGE, targetLanguage)
+            .apply()
+    }
+
+    private companion object {
+        const val PREFS_NAME = "RIVAL_Translate_settings"
+        const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_SOURCE_LANGUAGE = "source_language"
+        const val KEY_TARGET_LANGUAGE = "target_language"
+        const val DEFAULT_SOURCE = "en"
+        const val DEFAULT_TARGET = "ar"
+    }
+}

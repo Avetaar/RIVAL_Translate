@@ -4,13 +4,19 @@
 
 **الإصدار:** 0.0.1
 **النوع:** android
-**الخصوصية:** مستودع خاص بفريق Rival — لا يُنشر عامًا.
+**الخصوصية:** مشروع عام (public) لفريق Rival — يُنشر بأمر أفيتار.
 
-## التشغيل
+## البناء والتشغيل
 
 ```bash
-python main.py
+./gradlew assembleDebug        # يُخرج APK في app/build/outputs/apk/debug/
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+> يحتاج Android SDK + Java 17. التطبيق: أندرويد 8+ (minSdk 26). الترجمة محلية بعد تنزيل حزمة اللغة من داخل التطبيق.
+
+## الخطة
+- `docs/RIVAL_Translate_PLAN.md` — الخطة الكاملة (المحرّك، الشاشات، الألوان، المراحل).
 
 ## الإصدارات
 

@@ -1,0 +1,32 @@
+package com.avetaar.rivaltranslate.engine
+
+import com.google.mlkit.nl.translate.TranslateLanguage
+import java.util.Locale
+
+data class AppLanguage(
+    val code: String,
+    val arabicName: String,
+    val nativeName: String,
+)
+
+/** The languages the engine can translate between, named in Arabic for the interface. */
+object LanguageCatalog {
+
+    private val arabicLocale: Locale = Locale("ar")
+
+    val languages: List<AppLanguage> = TranslateLanguage.getAllLanguages()
+        .distinct()
+        .map { code ->
+            val locale = Locale.forLanguageTag(code)
+            AppLanguage(
+                code = code,
+                arabicName = locale.getDisplayLanguage(arabicLocale),
+                nativeName = locale.getDisplayLanguage(locale),
+            )
+        }
+        .sortedBy { it.arabicName }
+
+    fun nameOf(code: String): String = languages.firstOrNull { it.code == code }?.arabicName ?: code
+
+    fun nativeNameOf(code: String): String = languages.firstOrNull { it.code == code }?.nativeName ?: code
+}
