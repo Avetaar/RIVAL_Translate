@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val rivalKeystorePath: String? = System.getenv("RIVAL_KEYSTORE_FILE")
+
 android {
     namespace = "com.avetaar.rivaltranslate"
     compileSdk = 37
@@ -17,10 +19,24 @@ android {
         versionName = "0.0.1"
     }
 
+    signingConfigs {
+        create("release") {
+            if (rivalKeystorePath != null) {
+                storeFile = file(rivalKeystorePath)
+                storePassword = System.getenv("RIVAL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RIVAL_KEY_ALIAS")
+                keyPassword = System.getenv("RIVAL_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (rivalKeystorePath != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             applicationIdSuffix = ".debug"
