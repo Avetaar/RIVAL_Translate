@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui.components
 
 import androidx.activity.compose.BackHandler
@@ -58,7 +60,6 @@ import com.avetaar.rivaltranslate.RivalTab
 import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 
-/** Full-screen backdrop: charcoal gradient with one soft accent glow, never flat black. */
 @Composable
 fun AuroraBackdrop(content: @Composable BoxScope.() -> Unit) {
     val colors = LocalAuroraColors.current

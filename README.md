@@ -1,31 +1,28 @@
-# RIVAL_Translate — مترجم رايفل (مشروع فريق Rival)
+# RIVAL_Translate — مترجم رايفل
 
-مترجم محلي يعمل دون إنترنت مع حزم لغات ينزّلها المستخدم
+> Developer: **Avetaar** — Telegram: **@Avetaar** — Official Channel: **https://t.me/RivalStudio** — Team-Rights: Rival
+
+مترجم يعمل محليًا على جهازك: ينزّل المستخدم حزم اللغات التي يختارها، ثم يترجم بين أي لغتين منزّلتين دون إنترنت ودون مفتاح API.
 
 **الإصدار:** 0.0.1
-**النوع:** android
-**الخصوصية:** مشروع عام (public) لفريق Rival — يُنشر بأمر أفيتار.
 
-## البناء والتشغيل
+## المزايا
+
+- ترجمة فورية أثناء الكتابة بين أي لغتين منزّلتين.
+- شاشة حزم اللغات: تنزيل وحذف لكل لغة بمحض اختيار المستخدم.
+- سجل ترجمات محلي ونسخ بلمسة.
+- واجهة عربية RTL كاملة، مع وضع داكن ووضع فاتح.
+- بلا حساب، بلا مفاتيح API، وبلا إرسال النص إلى أي خدمة.
+
+## البناء
 
 ```bash
-./gradlew assembleDebug        # يُخرج APK في app/build/outputs/apk/debug/
+./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-> يحتاج Android SDK + Java 17. التطبيق: أندرويد 8+ (minSdk 26). الترجمة محلية بعد تنزيل حزمة اللغة من داخل التطبيق.
+يحتاج Android SDK و Java 17. التطبيق: أندرويد 8+ (minSdk 26).
 
 ## الخطة
-- `docs/RIVAL_Translate_PLAN.md` — الخطة الكاملة (المحرّك، الشاشات، الألوان، المراحل).
 
-## الإصدارات
-
-- يبدأ كل مشروع من **0.0.1** حسب نظام إصدارات فريق Rival.
-- `0.0.x` إصلاحات، `0.y.0` ميزات؛ الترقيم الكبير لاحقًا وبأمر المستخدم فقط.
-- لرفع الإصدار: `python tools/bump_version.py patch|minor|major [--message "..."]`.
-
-## الهوية
-
-- Project Developer: Avetaar — Telegram: @Avetaar
-- Official Channel: https://t.me/RivalStudio
-- Team-Rights: Rival
+- `docs/RIVAL_Translate_PLAN.md`

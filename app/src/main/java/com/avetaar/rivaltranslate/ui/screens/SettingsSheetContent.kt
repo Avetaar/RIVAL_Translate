@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +81,7 @@ fun SettingsSheetContent(
             AboutLine(RivalText.ABOUT_CHANNEL)
             AboutLine(RivalText.VERSION_LABEL)
             AboutLine(RivalText.ABOUT_RIGHTS)
+            AboutLine(RivalText.ABOUT_NOTICE)
         }
     }
 }

@@ -1,4 +1,5 @@
-# بايثون
+# © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+# Official Channel: https://t.me/RivalStudio
 __pycache__/
 *.py[cod]
 .venv/
@@ -6,14 +7,12 @@ venv/
 env/
 *.log
 
-# إعدادات محلية وأسرار (لا تُرفع أبدًا)
 RIVAL_settings.json
 *.secrets.json
 .env
 .env.*
 secrets/
 
-# مخرجات وأدوات
 build/
 dist/
 *.egg-info/

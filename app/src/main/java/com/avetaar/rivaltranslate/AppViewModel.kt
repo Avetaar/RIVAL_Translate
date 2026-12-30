@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate
 
 import android.app.Application

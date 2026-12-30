@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.engine
 
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -9,7 +11,6 @@ data class AppLanguage(
     val nativeName: String,
 )
 
-/** The languages the engine can translate between, named in Arabic for the interface. */
 object LanguageCatalog {
 
     private val arabicLocale: Locale = Locale("ar")

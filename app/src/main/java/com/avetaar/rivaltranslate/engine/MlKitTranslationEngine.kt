@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.engine
 
 import com.google.android.gms.tasks.Task
@@ -9,10 +11,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/**
- * On-device translation backed by ML Kit. One [Translator] is kept per language direction and
- * reused until the user deletes one of the language packs it depends on.
- */
 class MlKitTranslationEngine : TranslationEngine {
 
     private val translators = HashMap<String, Translator>()

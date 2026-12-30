@@ -1,6 +1,9 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui
 
-/** Interface copy kept in one place so wording stays consistent across screens. */
+import com.avetaar.rivaltranslate.RIVAL_Rights
+
 object RivalText {
     const val APP_TITLE = "مترجم رايفل"
     const val TAB_TRANSLATE = "ترجمة"
@@ -42,10 +45,11 @@ object RivalText {
     const val SETTINGS_ENGINE = "المحرّك"
     const val SETTINGS_ENGINE_BODY = "الترجمة تجري بالكامل داخل جهازك عبر نماذج Google ML Kit للترجمة على الجهاز. لا يُرسل النص إلى أي خدمة، ولا يحتاج التطبيق إلى مفتاح API."
     const val SETTINGS_ABOUT = "حول التطبيق"
-    const val ABOUT_DEVELOPER = "المطوّر: Avetaar"
-    const val ABOUT_TELEGRAM = "@Avetaar"
-    const val ABOUT_CHANNEL = "https://t.me/RivalStudio"
-    const val ABOUT_RIGHTS = "فريق Rival — جميع الحقوق محفوظة"
+    const val ABOUT_DEVELOPER = "المطوّر: " + RIVAL_Rights.DEVELOPER
+    const val ABOUT_TELEGRAM = RIVAL_Rights.TELEGRAM
+    const val ABOUT_CHANNEL = RIVAL_Rights.CHANNEL
+    const val ABOUT_RIGHTS = "فريق " + RIVAL_Rights.TEAM + " — جميع الحقوق محفوظة"
+    const val ABOUT_NOTICE = RIVAL_Rights.NOTICE
     const val VERSION_LABEL = "الإصدار 0.0.1"
 
     const val COPIED = "نُسخ النص"

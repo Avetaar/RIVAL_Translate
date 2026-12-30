@@ -1,13 +1,11 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.engine
 
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateRemoteModel
 
-/**
- * Owns every downloaded language pack: listing, downloading and deleting.
- * A pack is one language (for example Arabic) and is downloaded once by the user's choice.
- */
 class LanguagePackManager {
 
     private val modelManager: RemoteModelManager = RemoteModelManager.getInstance()

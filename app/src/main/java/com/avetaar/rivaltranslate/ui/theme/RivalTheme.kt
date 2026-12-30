@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -20,10 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.avetaar.rivaltranslate.data.ThemeMode
 
-/**
- * Colour tokens for the app identity: a near-black screen with a signal-teal accent and a rare
- * amber touch in dark mode, and a cool light paper surface with a deep navy accent in light mode.
- */
 @Immutable
 data class AuroraColors(
     val backgroundTop: Color,

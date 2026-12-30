@@ -1,3 +1,5 @@
+// © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival
+// Official Channel: https://t.me/RivalStudio
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)

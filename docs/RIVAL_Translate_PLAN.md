@@ -1,3 +1,5 @@
+> Developer: **Avetaar** — Telegram: **@Avetaar** — Official Channel: **https://t.me/RivalStudio** — Team-Rights: Rival
+
 # خطة تنفيذ RIVAL_Translate — مترجم رايفل
 
 > خطة معتمدة للمراجعة قبل التنفيذ. الإصدار 0.0.1 — فريق Rival / المطوّر Avetaar.
