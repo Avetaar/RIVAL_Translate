@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/RIVAL_logo.gif" width="210" alt="Rival">
+</p>
+
 # RIVAL_Translate — مترجم رايفل
 
 > Developer: **Avetaar** — Telegram: **@Avetaar** — Official Channel: **https://t.me/RivalStudio** — Team-Rights: Rival
