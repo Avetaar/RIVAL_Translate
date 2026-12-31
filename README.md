@@ -8,7 +8,7 @@
 
 ## العربية
 
-**الإصدار 0.0.1**
+**الإصدار 0.0.2**
 
 مترجم أندرويد يعمل محليًا على الجهاز: ينزّل المستخدم حزم اللغات التي يختارها، ثم يترجم بين أي لغتين منزّلتين دون إنترنت ودون مفتاح API.
 
@@ -25,7 +25,7 @@
 
 ## English
 
-**Version 0.0.1**
+**Version 0.0.2**
 
 An Android translator that runs entirely on the device: download the language packs you choose, then translate between any two downloaded languages with no internet and no API key.
 

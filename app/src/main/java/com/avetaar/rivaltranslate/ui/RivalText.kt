@@ -50,7 +50,7 @@ object RivalText {
     const val ABOUT_CHANNEL = RIVAL_Rights.CHANNEL
     const val ABOUT_RIGHTS = "فريق " + RIVAL_Rights.TEAM + " — جميع الحقوق محفوظة"
     const val ABOUT_NOTICE = RIVAL_Rights.NOTICE
-    const val VERSION_LABEL = "الإصدار 0.0.1"
+    const val VERSION_LABEL = "الإصدار 0.0.2"
 
     const val COPIED = "نُسخ النص"
     const val ERROR_PREFIX = "خطأ: "
@@ -68,4 +68,15 @@ object RivalText {
     const val SUBTITLE_TRANSLATE = "ترجمة محلية بلا إنترنت"
     const val SUBTITLE_LANGUAGES = "نزّل اللغة التي تريدها فقط"
     const val SUBTITLE_HISTORY = "آخر ترجماتك على هذا الجهاز"
+    const val SPEAK = "نطق الترجمة"
+    const val SHARE = "مشاركة"
+    const val TTS_UNAVAILABLE = "الصوت غير متاح لهذه اللغة"
+    const val SETTINGS_TRANSLATION = "الترجمة والتنزيل"
+    const val SETTING_AUTO_DETECT = "كشف اللغة تلقائيًا"
+    const val SETTING_WIFI_ONLY = "تنزيل الحزم على Wi-Fi فقط"
+    const val DELETE_ALL_PACKS = "حذف كل الحزم"
+    const val CONFIRM_DELETE_ALL = "تأكيد الحذف"
+    const val CANCEL = "إلغاء"
+    const val STORAGE_ESTIMATE = "المساحة التقديرية"
+    const val MB = "م.ب"
 }

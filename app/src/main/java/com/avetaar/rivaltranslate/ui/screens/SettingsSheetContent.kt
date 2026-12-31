@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,6 +31,8 @@ import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 fun SettingsSheetContent(
     state: AppUiState,
     onThemeChange: (ThemeMode) -> Unit,
+    onAutoDetectChange: (Boolean) -> Unit,
+    onWifiOnlyChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalAuroraColors.current
@@ -60,6 +65,21 @@ fun SettingsSheetContent(
                 selected = state.themeMode == ThemeMode.System,
                 onClick = { onThemeChange(ThemeMode.System) },
                 modifier = Modifier.weight(1f),
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+        SectionTitle(RivalText.SETTINGS_TRANSLATION)
+        GlassCard {
+            ToggleRow(
+                text = RivalText.SETTING_AUTO_DETECT,
+                checked = state.autoDetect,
+                onCheckedChange = onAutoDetectChange,
+            )
+            ToggleRow(
+                text = RivalText.SETTING_WIFI_ONLY,
+                checked = state.wifiOnly,
+                onCheckedChange = onWifiOnlyChange,
             )
         }
 
@@ -120,4 +140,32 @@ private fun AboutLine(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = colors.textPrimary,
     )
+}
+
+@Composable
+private fun ToggleRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val colors = LocalAuroraColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = colors.onAccent,
+                checkedTrackColor = colors.accent,
+                uncheckedThumbColor = colors.textTertiary,
+                uncheckedTrackColor = colors.field,
+            ),
+        )
+    }
 }

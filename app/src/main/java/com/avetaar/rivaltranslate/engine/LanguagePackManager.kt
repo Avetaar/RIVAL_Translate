@@ -22,9 +22,10 @@ class LanguagePackManager {
     suspend fun isDownloaded(language: String): Boolean =
         modelManager.isModelDownloaded(modelFor(language)).awaitTask()
 
-    suspend fun download(language: String) {
-        val conditions = DownloadConditions.Builder().build()
-        modelManager.download(modelFor(language), conditions).awaitTask()
+    suspend fun download(language: String, wifiOnly: Boolean = false) {
+        val builder = DownloadConditions.Builder()
+        if (wifiOnly) builder.requireWifi()
+        modelManager.download(modelFor(language), builder.build()).awaitTask()
     }
 
     suspend fun delete(language: String) {

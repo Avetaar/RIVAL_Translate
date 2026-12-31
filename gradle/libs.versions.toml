@@ -9,6 +9,7 @@ appcompat = "1.8.0"
 coroutinesBom = "1.11.0"
 junit = "4.13.2"
 mlkitTranslate = "17.0.3"
+mlkitLanguageId = "17.0.6"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -25,6 +26,7 @@ appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat"
 coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "coroutinesBom" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android" }
 mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitTranslate" }
+mlkit-language-id = { module = "com.google.mlkit:language-id", version.ref = "mlkitLanguageId" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

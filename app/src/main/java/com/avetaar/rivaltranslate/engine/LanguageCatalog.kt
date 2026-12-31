@@ -27,6 +27,8 @@ object LanguageCatalog {
         }
         .sortedBy { it.arabicName }
 
+    val codes: Set<String> = languages.map { it.code }.toSet()
+
     fun nameOf(code: String): String = languages.firstOrNull { it.code == code }?.arabicName ?: code
 
     fun nativeNameOf(code: String): String = languages.firstOrNull { it.code == code }?.nativeName ?: code

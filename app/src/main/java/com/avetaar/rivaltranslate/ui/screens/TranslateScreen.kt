@@ -27,13 +27,17 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,12 +45,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
 import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
 import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraPrimaryButton
 import com.avetaar.rivaltranslate.ui.components.GlassCard
+import com.avetaar.rivaltranslate.ui.RivalSpeaker
 import com.avetaar.rivaltranslate.ui.copyToClipboard
+import com.avetaar.rivaltranslate.ui.shareText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 
 @Composable
@@ -63,6 +70,11 @@ fun TranslateScreen(
 ) {
     val colors = LocalAuroraColors.current
     val context = LocalContext.current
+    val speaker = remember { RivalSpeaker(context) }
+
+    DisposableEffect(Unit) {
+        onDispose { speaker.release() }
+    }
 
     Column(
         modifier = modifier
@@ -180,6 +192,13 @@ fun TranslateScreen(
             OutputCard(
                 text = state.translatedText,
                 onCopy = { copyToClipboard(context, state.translatedText) },
+                onShare = { shareText(context, state.translatedText) },
+                onSpeak = {
+                    val spoken = speaker.speak(state.translatedText, state.targetLanguage)
+                    if (!spoken) {
+                        Toast.makeText(context, RivalText.TTS_UNAVAILABLE, Toast.LENGTH_SHORT).show()
+                    }
+                },
             )
         }
 
@@ -245,8 +264,16 @@ private fun SwapButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun OutputCard(text: String, onCopy: () -> Unit) {
+private fun OutputCard(
+    text: String,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+    onSpeak: () -> Unit,
+) {
     val colors = LocalAuroraColors.current
+    val enabled = text.isNotBlank()
+    val activeTint = colors.accent
+    val idleTint = colors.textTertiary.copy(alpha = 0.45f)
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -255,11 +282,27 @@ private fun OutputCard(text: String, onCopy: () -> Unit) {
                 color = colors.textTertiary,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onCopy, enabled = text.isNotBlank(), modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onSpeak, enabled = enabled, modifier = Modifier.size(34.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.VolumeUp,
+                    contentDescription = RivalText.SPEAK,
+                    tint = if (enabled) activeTint else idleTint,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            IconButton(onClick = onShare, enabled = enabled, modifier = Modifier.size(34.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.Share,
+                    contentDescription = RivalText.SHARE,
+                    tint = if (enabled) activeTint else idleTint,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+            IconButton(onClick = onCopy, enabled = enabled, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.ContentCopy,
                     contentDescription = RivalText.COPY,
-                    tint = if (text.isNotBlank()) colors.accent else colors.textTertiary.copy(alpha = 0.45f),
+                    tint = if (enabled) activeTint else idleTint,
                     modifier = Modifier.size(17.dp),
                 )
             }

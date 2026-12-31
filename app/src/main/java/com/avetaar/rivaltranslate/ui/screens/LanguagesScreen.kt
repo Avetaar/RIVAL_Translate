@@ -54,10 +54,12 @@ fun LanguagesScreen(
     state: AppUiState,
     onDownload: (String) -> Unit,
     onDelete: (String) -> Unit,
+    onDeleteAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalAuroraColors.current
     var query by remember { mutableStateOf("") }
+    var confirmDeleteAll by remember { mutableStateOf(false) }
 
     val filtered = remember(query) {
         val trimmed = query.trim()
@@ -108,6 +110,12 @@ fun LanguagesScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textTertiary,
                 )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "${RivalText.STORAGE_ESTIMATE}: ${state.downloadedPacks.size * PACK_SIZE_MB} ${RivalText.MB}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textTertiary,
+                )
             }
             Spacer(Modifier.height(12.dp))
             SearchField(query = query, onQueryChange = { query = it })
@@ -138,9 +146,45 @@ fun LanguagesScreen(
                     )
                 }
             }
+            if (state.downloadedPacks.isNotEmpty()) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (confirmDeleteAll) {
+                            AuroraPillButton(
+                                text = RivalText.CONFIRM_DELETE_ALL,
+                                onClick = {
+                                    confirmDeleteAll = false
+                                    onDeleteAll()
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            AuroraPillButton(
+                                text = RivalText.CANCEL,
+                                onClick = { confirmDeleteAll = false },
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            AuroraPillButton(
+                                text = RivalText.DELETE_ALL_PACKS,
+                                onClick = { confirmDeleteAll = true },
+                                icon = Icons.Outlined.Delete,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
+private const val PACK_SIZE_MB = 30
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {

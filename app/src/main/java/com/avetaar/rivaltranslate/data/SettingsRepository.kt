@@ -23,6 +23,18 @@ class SettingsRepository(context: Context) {
 
     fun targetLanguage(): String = prefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET) ?: DEFAULT_TARGET
 
+    fun autoDetect(): Boolean = prefs.getBoolean(KEY_AUTO_DETECT, true)
+
+    fun saveAutoDetect(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_DETECT, enabled).apply()
+    }
+
+    fun wifiOnly(): Boolean = prefs.getBoolean(KEY_WIFI_ONLY, false)
+
+    fun saveWifiOnly(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WIFI_ONLY, enabled).apply()
+    }
+
     fun saveLanguagePair(sourceLanguage: String, targetLanguage: String) {
         prefs.edit()
             .putString(KEY_SOURCE_LANGUAGE, sourceLanguage)
@@ -35,6 +47,8 @@ class SettingsRepository(context: Context) {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_SOURCE_LANGUAGE = "source_language"
         const val KEY_TARGET_LANGUAGE = "target_language"
+        const val KEY_AUTO_DETECT = "auto_detect"
+        const val KEY_WIFI_ONLY = "wifi_only"
         const val DEFAULT_SOURCE = "en"
         const val DEFAULT_TARGET = "ar"
     }

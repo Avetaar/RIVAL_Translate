@@ -2,6 +2,7 @@
 // Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -46,7 +47,20 @@ class RIVAL_TranslateMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleSharedText(intent)
         setContent { RIVAL_TranslateApp(viewModel) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleSharedText(intent)
+    }
+
+    private fun handleSharedText(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        viewModel.submitSharedText(text)
     }
 }
 
@@ -99,6 +113,7 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                                 state = state,
                                 onDownload = viewModel::downloadPack,
                                 onDelete = viewModel::deletePack,
+                                onDeleteAll = viewModel::deleteAllPacks,
                             )
                             RivalTab.History -> HistoryScreen(
                                 state = state,
@@ -126,6 +141,8 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                 SettingsSheetContent(
                     state = state,
                     onThemeChange = viewModel::setThemeMode,
+                    onAutoDetectChange = viewModel::setAutoDetect,
+                    onWifiOnlyChange = viewModel::setWifiOnly,
                 )
             }
 

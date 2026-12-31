@@ -9,6 +9,8 @@ import com.avetaar.rivaltranslate.data.HistoryRepository
 import com.avetaar.rivaltranslate.data.SettingsRepository
 import com.avetaar.rivaltranslate.data.ThemeMode
 import com.avetaar.rivaltranslate.data.TranslationEntry
+import com.avetaar.rivaltranslate.engine.LanguageCatalog
+import com.avetaar.rivaltranslate.engine.LanguageDetector
 import com.avetaar.rivaltranslate.engine.LanguagePackManager
 import com.avetaar.rivaltranslate.engine.MlKitTranslationEngine
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,8 @@ data class AppUiState(
     val downloadingPacks: Set<String> = emptySet(),
     val packsLoading: Boolean = true,
     val history: List<TranslationEntry> = emptyList(),
+    val autoDetect: Boolean = true,
+    val wifiOnly: Boolean = false,
 ) {
     val missingPacks: List<String>
         get() = listOf(sourceLanguage, targetLanguage).filter { it !in downloadedPacks }.distinct()
@@ -47,11 +51,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val historyRepository = HistoryRepository(application)
     private val packManager = LanguagePackManager()
     private val engine = MlKitTranslationEngine()
+    private val detector = LanguageDetector()
 
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     private var translateJob: Job? = null
+    private var detectJob: Job? = null
 
     init {
         _uiState.value = AppUiState(
@@ -59,6 +65,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             sourceLanguage = settingsRepository.sourceLanguage(),
             targetLanguage = settingsRepository.targetLanguage(),
             history = historyRepository.load(),
+            autoDetect = settingsRepository.autoDetect(),
+            wifiOnly = settingsRepository.wifiOnly(),
         )
         refreshPacks()
     }
@@ -74,7 +82,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onInputChanged(text: String) {
         _uiState.update { it.copy(inputText = text, errorMessage = null) }
+        if (_uiState.value.autoDetect) scheduleDetection(text)
         scheduleTranslation(DEBOUNCE_MILLIS)
+    }
+
+    fun submitSharedText(text: String) {
+        if (text.isBlank()) return
+        _uiState.update { it.copy(tab = RivalTab.Translate, inputText = text, errorMessage = null) }
+        if (_uiState.value.autoDetect) scheduleDetection(text)
+        scheduleTranslation(0)
+    }
+
+    fun setAutoDetect(enabled: Boolean) {
+        settingsRepository.saveAutoDetect(enabled)
+        _uiState.update { it.copy(autoDetect = enabled) }
+    }
+
+    fun setWifiOnly(enabled: Boolean) {
+        settingsRepository.saveWifiOnly(enabled)
+        _uiState.update { it.copy(wifiOnly = enabled) }
     }
 
     fun clearInput() {
@@ -83,8 +109,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectSourceLanguage(language: String) {
-        if (language == _uiState.value.sourceLanguage) return
-        _uiState.update { it.copy(sourceLanguage = language, errorMessage = null) }
+        if (language == _uiState.value.sourceLanguage && !_uiState.value.autoDetect) return
+        settingsRepository.saveAutoDetect(false)
+        _uiState.update { it.copy(sourceLanguage = language, autoDetect = false, errorMessage = null) }
         settingsRepository.saveLanguagePair(language, _uiState.value.targetLanguage)
         scheduleTranslation(0)
     }
@@ -116,7 +143,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (language in state.downloadingPacks || language in state.downloadedPacks) return
         _uiState.update { it.copy(downloadingPacks = it.downloadingPacks + language, errorMessage = null) }
         viewModelScope.launch {
-            runCatching { withContext(Dispatchers.IO) { packManager.download(language) } }
+            val wifiOnly = _uiState.value.wifiOnly
+            runCatching { withContext(Dispatchers.IO) { packManager.download(language, wifiOnly) } }
                 .onSuccess {
                     val downloaded = withContext(Dispatchers.IO) { packManager.downloadedLanguages() }
                     _uiState.update {
@@ -157,6 +185,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteAllPacks() {
+        val packs = _uiState.value.downloadedPacks.toList()
+        if (packs.isEmpty()) return
+        _uiState.update { it.copy(errorMessage = null) }
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    packs.forEach { packManager.delete(it) }
+                }
+            }.onSuccess {
+                engine.release()
+                val downloaded = withContext(Dispatchers.IO) { packManager.downloadedLanguages() }
+                _uiState.update { it.copy(downloadedPacks = downloaded) }
+                if (hasInput()) scheduleTranslation(0)
+            }.onFailure { error ->
+                _uiState.update { it.copy(errorMessage = error.message ?: "تعذّر حذف الحزم") }
+            }
+        }
+    }
+
     fun clearHistory() {
         historyRepository.save(emptyList())
         _uiState.update { it.copy(history = emptyList()) }
@@ -175,6 +223,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(packsLoading = false, errorMessage = error.message ?: "تعذّر فحص حزم اللغات")
                     }
                 }
+        }
+    }
+
+    private fun scheduleDetection(text: String) {
+        detectJob?.cancel()
+        detectJob = viewModelScope.launch {
+            delay(DETECT_DEBOUNCE_MILLIS)
+            val trimmed = text.trim()
+            if (trimmed.length < 3) return@launch
+            val detected = runCatching {
+                withContext(Dispatchers.Default) { detector.detect(trimmed) }
+            }.getOrNull() ?: return@launch
+            val state = _uiState.value
+            if (detected == state.sourceLanguage || detected == state.targetLanguage) return@launch
+            if (detected !in LanguageCatalog.codes) return@launch
+            _uiState.update { it.copy(sourceLanguage = detected, errorMessage = null) }
+            scheduleTranslation(0)
         }
     }
 
@@ -239,11 +304,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         engine.release()
+        detector.release()
         super.onCleared()
     }
 
     private companion object {
         const val DEBOUNCE_MILLIS = 450L
+        const val DETECT_DEBOUNCE_MILLIS = 250L
         const val MAX_HISTORY_ENTRIES = 60
     }
 }

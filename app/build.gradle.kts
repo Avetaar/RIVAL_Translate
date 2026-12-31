@@ -15,8 +15,12 @@ android {
         applicationId = "com.avetaar.rivaltranslate"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.0.2"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     signingConfigs {
@@ -74,6 +78,7 @@ dependencies {
     implementation(platform(libs.coroutines.bom))
     implementation(libs.coroutines.android)
     implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language.id)
 
     debugImplementation(libs.compose.ui.tooling)
 
