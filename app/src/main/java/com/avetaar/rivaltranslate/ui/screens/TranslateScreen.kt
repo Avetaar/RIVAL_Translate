@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
-import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraPrimaryButton
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.RivalSpeaker
@@ -71,6 +70,7 @@ fun TranslateScreen(
 ) {
     val colors = LocalAuroraColors.current
     val context = LocalContext.current
+    val strings = rivalStrings()
     val speaker = remember { RivalSpeaker(context) }
 
     DisposableEffect(Unit) {
@@ -192,12 +192,12 @@ fun TranslateScreen(
         } else {
             OutputCard(
                 text = state.translatedText,
-                onCopy = { copyToClipboard(context, state.translatedText, rivalStrings().COPIED) },
-                onShare = { shareText(context, state.translatedText, rivalStrings().SHARE) },
+                onCopy = { copyToClipboard(context, state.translatedText, strings.COPIED) },
+                onShare = { shareText(context, state.translatedText, strings.SHARE) },
                 onSpeak = {
                     val spoken = speaker.speak(state.translatedText, state.targetLanguage)
                     if (!spoken) {
-                        Toast.makeText(context, rivalStrings().TTS_UNAVAILABLE, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.TTS_UNAVAILABLE, Toast.LENGTH_SHORT).show()
                     }
                 },
             )
@@ -320,6 +320,7 @@ private fun OutputCard(
 @Composable
 private fun MissingPacksCard(missing: List<String>, downloading: Set<String>, onDownload: () -> Unit) {
     val colors = LocalAuroraColors.current
+    val strings = rivalStrings()
     GlassCard {
         Text(
             text = rivalStrings().MISSING_PACKS_TITLE,
@@ -328,7 +329,7 @@ private fun MissingPacksCard(missing: List<String>, downloading: Set<String>, on
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = missing.joinToString(separator = " · ") { LanguageCatalog.nameOf(it, rivalStrings().UI_LANGUAGE) },
+            text = missing.joinToString(separator = " · ") { LanguageCatalog.nameOf(it, strings.UI_LANGUAGE) },
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
         )

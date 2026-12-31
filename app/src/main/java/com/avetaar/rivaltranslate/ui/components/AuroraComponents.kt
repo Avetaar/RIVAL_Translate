@@ -57,7 +57,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.RivalTab
-import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 import com.avetaar.rivaltranslate.ui.rivalStrings
 

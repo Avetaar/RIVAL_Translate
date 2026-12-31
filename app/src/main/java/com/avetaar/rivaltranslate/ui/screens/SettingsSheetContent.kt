@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.data.ThemeMode
-import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraCapsule
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors

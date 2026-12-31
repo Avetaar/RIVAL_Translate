@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.data.TranslationEntry
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
-import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraPillButton
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.copyToClipboard
@@ -50,6 +49,7 @@ fun HistoryScreen(
 ) {
     val colors = LocalAuroraColors.current
     val context = LocalContext.current
+    val strings = rivalStrings()
 
     if (state.history.isEmpty()) {
         Column(
@@ -106,7 +106,7 @@ fun HistoryScreen(
         items(items = state.history) { entry ->
             HistoryCard(
                 entry = entry,
-                onCopy = { copyToClipboard(context, entry.translatedText, rivalStrings().COPIED) },
+                onCopy = { copyToClipboard(context, entry.translatedText, strings.COPIED) },
             )
         }
     }
