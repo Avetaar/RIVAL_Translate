@@ -2,7 +2,9 @@
 // Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui.screens
 
+import android.app.Activity
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,6 +32,8 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -40,6 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,13 +65,14 @@ import com.avetaar.rivaltranslate.engine.LanguageCatalog
 import com.avetaar.rivaltranslate.ui.components.AuroraPillButton
 import com.avetaar.rivaltranslate.ui.components.AuroraPrimaryButton
 import com.avetaar.rivaltranslate.ui.components.GlassCard
+import com.avetaar.rivaltranslate.ui.RivalSpeaker
 import com.avetaar.rivaltranslate.ui.rivalStrings
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class ToolRoute { Menu, Phrases, Vocabulary, Stats, Backup, Update }
+private enum class ToolRoute { Menu, Phrases, Conversation, Vocabulary, Stats, Backup, Update, Srt }
 
 @Composable
 fun ToolsScreen(
@@ -85,6 +91,8 @@ fun ToolsScreen(
         ToolRoute.Stats -> StatsScreen(state = state, onBack = { route = ToolRoute.Menu }, modifier = modifier)
         ToolRoute.Backup -> BackupScreen(viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
         ToolRoute.Update -> UpdateScreen(onBack = { route = ToolRoute.Menu }, modifier = modifier)
+        ToolRoute.Conversation -> ConversationScreen(state = state, viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
+        ToolRoute.Srt -> SrtScreen(state = state, viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
     }
 }
 
@@ -122,6 +130,12 @@ private fun ToolsMenu(onOpen: (ToolRoute) -> Unit, modifier: Modifier = Modifier
     ) {
         item {
             ToolCard(strings.TOOL_PHRASES, strings.TOOL_PHRASES_DESC, Icons.Outlined.Translate) { onOpen(ToolRoute.Phrases) }
+        }
+        item {
+            ToolCard(strings.TOOL_CONVERSATION, strings.TOOL_CONVERSATION_DESC, Icons.Outlined.Mic) { onOpen(ToolRoute.Conversation) }
+        }
+        item {
+            ToolCard(strings.TOOL_SRT, strings.TOOL_SRT_DESC, Icons.Outlined.Subtitles) { onOpen(ToolRoute.Srt) }
         }
         item {
             ToolCard(strings.TOOL_VOCAB, strings.TOOL_VOCAB_DESC, Icons.Outlined.Bookmarks) { onOpen(ToolRoute.Vocabulary) }
@@ -482,6 +496,253 @@ private fun UpdateScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun recognitionIntent(languageTag: String, prompt: String): Intent =
+    Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+        putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+    }
+
+@Composable
+private fun ConversationScreen(
+    state: AppUiState,
+    viewModel: AppViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = rivalStrings()
+    val colors = LocalAuroraColors.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val speaker = remember { RivalSpeaker(context) }
+    var sourceText by remember { mutableStateOf("") }
+    var targetText by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(Unit) {
+        onDispose { speaker.release() }
+    }
+
+    val sourceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+        if (result.resultCode == Activity.RESULT_OK && !matches.isNullOrEmpty()) {
+            val heard = matches.first()
+            sourceText = heard
+            busy = true
+            scope.launch {
+                val translated = runCatching { viewModel.translateOnce(heard, state.sourceLanguage, state.targetLanguage) }.getOrDefault("")
+                targetText = translated
+                busy = false
+                if (translated.isNotBlank()) speaker.speak(translated, state.targetLanguage)
+            }
+        }
+    }
+    val targetLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+        if (result.resultCode == Activity.RESULT_OK && !matches.isNullOrEmpty()) {
+            val heard = matches.first()
+            targetText = heard
+            busy = true
+            scope.launch {
+                val translated = runCatching { viewModel.translateOnce(heard, state.targetLanguage, state.sourceLanguage) }.getOrDefault("")
+                sourceText = translated
+                busy = false
+                if (translated.isNotBlank()) speaker.speak(translated, state.sourceLanguage)
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SubHeader(strings.TOOL_CONVERSATION, onBack)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = LanguageCatalog.nameOf(state.sourceLanguage, strings.UI_LANGUAGE),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = LanguageCatalog.nameOf(state.targetLanguage, strings.UI_LANGUAGE),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        GlassCard {
+            Text(strings.CONV_YOU, style = MaterialTheme.typography.labelMedium, color = colors.textTertiary)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = sourceText.ifBlank { "…" },
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
+            )
+            Spacer(Modifier.height(10.dp))
+            AuroraPrimaryButton(
+                text = strings.SPEAK_NOW,
+                onClick = {
+                    val launched = runCatching { sourceLauncher.launch(recognitionIntent(state.sourceLanguage, strings.SPEAK_NOW)) }.isSuccess
+                    if (!launched) error = strings.VOICE_UNAVAILABLE
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        GlassCard {
+            Text(strings.CONV_OTHER, style = MaterialTheme.typography.labelMedium, color = colors.textTertiary)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = targetText.ifBlank { "…" },
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
+            )
+            Spacer(Modifier.height(10.dp))
+            AuroraPrimaryButton(
+                text = strings.SPEAK_NOW,
+                onClick = {
+                    val launched = runCatching { targetLauncher.launch(recognitionIntent(state.targetLanguage, strings.SPEAK_NOW)) }.isSuccess
+                    if (!launched) error = strings.VOICE_UNAVAILABLE
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (busy) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = colors.accent, strokeWidth = 2.dp)
+            }
+        }
+        error?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.danger)
+        }
+    }
+}
+
+private data class SrtCue(val timing: String, val text: String)
+
+private fun parseSrt(content: String): List<SrtCue> {
+    val normalized = content.replace("\r\n", "\n").replace('\r', '\n').trim()
+    if (normalized.isEmpty()) return emptyList()
+    return normalized.split("\n\n").mapNotNull { block ->
+        val lines = block.split("\n").filter { it.isNotBlank() }
+        if (lines.isEmpty()) return@mapNotNull null
+        val timingIndex = lines.indexOfFirst { it.contains("-->") }
+        if (timingIndex >= 0) {
+            SrtCue(
+                timing = lines[timingIndex].trim(),
+                text = lines.drop(timingIndex + 1).joinToString(" ").trim(),
+            )
+        } else {
+            SrtCue(timing = "", text = lines.joinToString(" ").trim())
+        }
+    }.filter { it.text.isNotBlank() }
+}
+
+@Composable
+private fun SrtScreen(
+    state: AppUiState,
+    viewModel: AppViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = rivalStrings()
+    val colors = LocalAuroraColors.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var source by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    val pickLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            source = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
+            }.getOrDefault("")
+            result = ""
+            message = null
+        }
+    }
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null && result.isNotBlank()) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { stream -> stream.write(result.toByteArray()) }
+            }.isSuccess
+            message = if (ok) strings.SRT_DONE else strings.SRT_FAILED
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SubHeader(strings.TOOL_SRT, onBack)
+        GlassCard {
+            Text(strings.TOOL_SRT_DESC, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+            Spacer(Modifier.height(12.dp))
+            AuroraPillButton(
+                text = strings.SRT_PICK,
+                onClick = { pickLauncher.launch(arrayOf("text/plain", "application/x-subrip", "*/*")) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            val cues = remember(source) { parseSrt(source) }
+            Text(
+                text = "${cues.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textTertiary,
+            )
+            Spacer(Modifier.height(8.dp))
+            if (busy) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), color = colors.accent, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(strings.SRT_TRANSLATING, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                }
+            } else {
+                AuroraPrimaryButton(
+                    text = strings.SRT_SAVE,
+                    onClick = {
+                        if (cues.isEmpty()) {
+                            message = strings.SRT_FAILED
+                            return@AuroraPrimaryButton
+                        }
+                        busy = true
+                        message = null
+                        scope.launch {
+                            val translated = viewModel.translateMany(cues.map { it.text }, state.sourceLanguage, state.targetLanguage)
+                            val builder = StringBuilder()
+                            cues.forEachIndexed { index, cue ->
+                                builder.append(index + 1).append('\n')
+                                if (cue.timing.isNotEmpty()) builder.append(cue.timing).append('\n')
+                                builder.append(translated.getOrElse(index) { "" }).append("\n\n")
+                            }
+                            result = builder.toString()
+                            busy = false
+                            saveLauncher.launch("translated.srt")
+                        }
+                    },
+                    enabled = cues.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            message?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.ready)
             }
         }
     }

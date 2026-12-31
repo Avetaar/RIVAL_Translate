@@ -290,6 +290,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(onboardingDone = true) }
     }
 
+    suspend fun translateOnce(text: String, source: String, target: String): String =
+        withContext(Dispatchers.Default) { engine.translate(text, source, target) }
+
     suspend fun translateMany(texts: List<String>, source: String, target: String): List<String> {
         if (texts.isEmpty()) return emptyList()
         return withContext(Dispatchers.Default) {

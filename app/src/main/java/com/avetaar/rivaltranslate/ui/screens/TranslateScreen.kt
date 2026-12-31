@@ -2,6 +2,13 @@
 // Official Channel: https://t.me/RivalStudio
 package com.avetaar.rivaltranslate.ui.screens
 
+import android.app.Activity
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +34,7 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -38,10 +46,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +89,23 @@ fun TranslateScreen(
 
     DisposableEffect(Unit) {
         onDispose { speaker.release() }
+    }
+
+    val speechLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            if (!matches.isNullOrEmpty()) onInputChange(matches.first())
+        }
+    }
+    val startVoice: () -> Unit = {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, state.sourceLanguage)
+        }
+        val launched = runCatching { speechLauncher.launch(intent) }.isSuccess
+        if (!launched) {
+            Toast.makeText(context, strings.VOICE_UNAVAILABLE, Toast.LENGTH_SHORT).show()
+        }
     }
 
     Column(
@@ -137,6 +166,14 @@ fun TranslateScreen(
                     color = colors.textTertiary,
                     modifier = Modifier.weight(1f),
                 )
+                IconButton(onClick = startVoice, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        imageVector = Icons.Outlined.Mic,
+                        contentDescription = strings.VOICE_INPUT,
+                        tint = colors.accent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 if (state.inputText.isNotEmpty()) {
                     IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
                         Icon(
@@ -253,13 +290,23 @@ private fun LanguageChip(name: String, onClick: () -> Unit, modifier: Modifier =
 @Composable
 private fun SwapButton(onClick: () -> Unit) {
     val colors = LocalAuroraColors.current
+    var turned by remember { mutableStateOf(false) }
+    val angle by animateFloatAsState(
+        targetValue = if (turned) 180f else 0f,
+        animationSpec = tween(280),
+        label = "swap",
+    )
     Box(
         modifier = Modifier
             .size(48.dp)
+            .rotate(angle)
             .clip(CircleShape)
             .background(colors.glassStrong)
             .border(1.dp, colors.glassBorder, CircleShape)
-            .clickable(onClick = onClick),
+            .clickable {
+                turned = !turned
+                onClick()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(

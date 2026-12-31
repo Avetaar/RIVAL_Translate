@@ -130,6 +130,20 @@ data class RivalStrings(
     val CAT_TRAVEL: String,
     val CAT_FOOD: String,
     val CAT_EMERGENCY: String,
+    val VOICE_INPUT: String,
+    val VOICE_UNAVAILABLE: String,
+    val TOOL_CONVERSATION: String,
+    val TOOL_CONVERSATION_DESC: String,
+    val CONV_YOU: String,
+    val CONV_OTHER: String,
+    val SPEAK_NOW: String,
+    val TOOL_SRT: String,
+    val TOOL_SRT_DESC: String,
+    val SRT_PICK: String,
+    val SRT_SAVE: String,
+    val SRT_DONE: String,
+    val SRT_FAILED: String,
+    val SRT_TRANSLATING: String,
 )
 
 val ArabicStrings = RivalStrings(
@@ -253,6 +267,20 @@ val ArabicStrings = RivalStrings(
     CAT_TRAVEL = "سفر",
     CAT_FOOD = "مطعم",
     CAT_EMERGENCY = "طوارئ",
+    VOICE_INPUT = "إدخال صوتي",
+    VOICE_UNAVAILABLE = "التعرف على الصوت غير متاح على هذا الجهاز",
+    TOOL_CONVERSATION = "وضع المحادثة",
+    TOOL_CONVERSATION_DESC = "تحدّث من أي جهة ويُترجم فورًا للطرف الآخر",
+    CONV_YOU = "أنت",
+    CONV_OTHER = "الطرف الآخر",
+    SPEAK_NOW = "تحدّث الآن",
+    TOOL_SRT = "ترجمة ملف SRT",
+    TOOL_SRT_DESC = "ترجمة ملف ترجمة كامل مع الحفاظ على التوقيتات",
+    SRT_PICK = "اختر ملف SRT",
+    SRT_SAVE = "احفظ الترجمة",
+    SRT_DONE = "تمت ترجمة الملف وحفظه",
+    SRT_FAILED = "تعذّرت العملية",
+    SRT_TRANSLATING = "جارٍ ترجمة الملف…",
 )
 
 val EnglishStrings = RivalStrings(
@@ -376,6 +404,20 @@ val EnglishStrings = RivalStrings(
     CAT_TRAVEL = "Travel",
     CAT_FOOD = "Food",
     CAT_EMERGENCY = "Emergency",
+    VOICE_INPUT = "Voice input",
+    VOICE_UNAVAILABLE = "Speech recognition is not available on this device",
+    TOOL_CONVERSATION = "Conversation mode",
+    TOOL_CONVERSATION_DESC = "Talk from either side and it is translated instantly",
+    CONV_YOU = "You",
+    CONV_OTHER = "The other person",
+    SPEAK_NOW = "Speak now",
+    TOOL_SRT = "Subtitle file (SRT)",
+    TOOL_SRT_DESC = "Translate a full subtitle file keeping timestamps",
+    SRT_PICK = "Pick an SRT file",
+    SRT_SAVE = "Save translation",
+    SRT_DONE = "File translated and saved",
+    SRT_FAILED = "Could not complete",
+    SRT_TRANSLATING = "Translating the file…",
 )
 
 val LocalRivalStrings = staticCompositionLocalOf { ArabicStrings }
