@@ -82,6 +82,12 @@ data class RivalStrings(
     val CANCEL: String,
     val STORAGE_ESTIMATE: String,
     val MB: String,
+    val THEME_AMOLED: String,
+    val PALETTE_TITLE: String,
+    val PALETTE_LATTICE: String,
+    val PALETTE_TIDAL: String,
+    val PALETTE_NORD: String,
+    val SETTING_DYNAMIC_COLOR: String,
 )
 
 val ArabicStrings = RivalStrings(
@@ -157,6 +163,12 @@ val ArabicStrings = RivalStrings(
     CANCEL = "إلغاء",
     STORAGE_ESTIMATE = "المساحة التقديرية",
     MB = "م.ب",
+    THEME_AMOLED = "أسود AMOLED",
+    PALETTE_TITLE = "لوحة الألوان",
+    PALETTE_LATTICE = "البروتوكول",
+    PALETTE_TIDAL = "موجة المد",
+    PALETTE_NORD = "قطبي",
+    SETTING_DYNAMIC_COLOR = "ألوان النظام (Material You)",
 )
 
 val EnglishStrings = RivalStrings(
@@ -232,6 +244,12 @@ val EnglishStrings = RivalStrings(
     CANCEL = "Cancel",
     STORAGE_ESTIMATE = "Estimated storage",
     MB = "MB",
+    THEME_AMOLED = "AMOLED black",
+    PALETTE_TITLE = "Colour palette",
+    PALETTE_LATTICE = "Lattice",
+    PALETTE_TIDAL = "Tidal",
+    PALETTE_NORD = "Nord",
+    SETTING_DYNAMIC_COLOR = "System colours (Material You)",
 )
 
 val LocalRivalStrings = staticCompositionLocalOf { ArabicStrings }

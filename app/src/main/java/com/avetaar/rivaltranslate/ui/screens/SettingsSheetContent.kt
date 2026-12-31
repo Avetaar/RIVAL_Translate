@@ -17,6 +17,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,12 +26,15 @@ import com.avetaar.rivaltranslate.data.ThemeMode
 import com.avetaar.rivaltranslate.ui.components.AuroraCapsule
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.theme.RivalPalette
 import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun SettingsSheetContent(
     state: AppUiState,
     onThemeChange: (ThemeMode) -> Unit,
+    onPaletteChange: (RivalPalette) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
     onUiLanguageChange: (String) -> Unit,
     onAutoDetectChange: (Boolean) -> Unit,
     onWifiOnlyChange: (Boolean) -> Unit,
@@ -67,6 +71,52 @@ fun SettingsSheetContent(
                 onClick = { onThemeChange(ThemeMode.System) },
                 modifier = Modifier.weight(1f),
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ThemeOption(
+                text = rivalStrings().THEME_AMOLED,
+                selected = state.themeMode == ThemeMode.Amoled,
+                onClick = { onThemeChange(ThemeMode.Amoled) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+        SectionTitle(rivalStrings().PALETTE_TITLE)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PaletteOption(
+                text = rivalStrings().PALETTE_LATTICE,
+                selected = state.palette == RivalPalette.Lattice,
+                onClick = { onPaletteChange(RivalPalette.Lattice) },
+                modifier = Modifier.weight(1f),
+            )
+            PaletteOption(
+                text = rivalStrings().PALETTE_TIDAL,
+                selected = state.palette == RivalPalette.Tidal,
+                onClick = { onPaletteChange(RivalPalette.Tidal) },
+                modifier = Modifier.weight(1f),
+            )
+            PaletteOption(
+                text = rivalStrings().PALETTE_NORD,
+                selected = state.palette == RivalPalette.Nord,
+                onClick = { onPaletteChange(RivalPalette.Nord) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            GlassCard {
+                ToggleRow(
+                    text = rivalStrings().SETTING_DYNAMIC_COLOR,
+                    checked = state.dynamicColor,
+                    onCheckedChange = onDynamicColorChange,
+                )
+            }
         }
 
         Spacer(Modifier.height(6.dp))
@@ -150,6 +200,22 @@ private fun ThemeOption(
         onClick = onClick,
         modifier = modifier,
         textStyle = MaterialTheme.typography.labelMedium,
+    )
+}
+
+@Composable
+private fun PaletteOption(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AuroraCapsule(
+        text = text,
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        textStyle = MaterialTheme.typography.labelSmall,
     )
 }
 

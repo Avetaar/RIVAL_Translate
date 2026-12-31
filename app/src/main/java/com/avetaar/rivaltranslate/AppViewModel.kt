@@ -10,6 +10,7 @@ import com.avetaar.rivaltranslate.data.SettingsRepository
 import com.avetaar.rivaltranslate.data.ThemeMode
 import com.avetaar.rivaltranslate.data.TranslationEntry
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
+import com.avetaar.rivaltranslate.ui.theme.RivalPalette
 import com.avetaar.rivaltranslate.engine.LanguageDetector
 import com.avetaar.rivaltranslate.engine.LanguagePackManager
 import com.avetaar.rivaltranslate.engine.MlKitTranslationEngine
@@ -41,6 +42,8 @@ data class AppUiState(
     val autoDetect: Boolean = true,
     val wifiOnly: Boolean = false,
     val uiLanguage: String = "ar",
+    val palette: RivalPalette = RivalPalette.Lattice,
+    val dynamicColor: Boolean = false,
 ) {
     val missingPacks: List<String>
         get() = listOf(sourceLanguage, targetLanguage).filter { it !in downloadedPacks }.distinct()
@@ -69,6 +72,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             autoDetect = settingsRepository.autoDetect(),
             wifiOnly = settingsRepository.wifiOnly(),
             uiLanguage = settingsRepository.uiLanguage(),
+            palette = RivalPalette.values().getOrElse(settingsRepository.palette()) { RivalPalette.Lattice },
+            dynamicColor = settingsRepository.dynamicColor(),
         )
         refreshPacks()
     }
@@ -98,6 +103,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setUiLanguage(language: String) {
         settingsRepository.saveUiLanguage(language)
         _uiState.update { it.copy(uiLanguage = language) }
+    }
+
+    fun setPalette(palette: RivalPalette) {
+        settingsRepository.savePalette(palette.ordinal)
+        _uiState.update { it.copy(palette = palette) }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        settingsRepository.saveDynamicColor(enabled)
+        _uiState.update { it.copy(dynamicColor = enabled) }
     }
 
     fun setAutoDetect(enabled: Boolean) {

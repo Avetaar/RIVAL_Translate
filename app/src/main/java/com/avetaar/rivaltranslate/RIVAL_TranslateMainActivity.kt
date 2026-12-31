@@ -73,7 +73,7 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
     var showSettings by remember { mutableStateOf(false) }
     var pickerTarget by remember { mutableStateOf<PickerTarget?>(null) }
 
-    RivalTranslateTheme(themeMode = state.themeMode, uiLanguage = state.uiLanguage) {
+    RivalTranslateTheme(themeMode = state.themeMode, palette = state.palette, dynamicColor = state.dynamicColor, uiLanguage = state.uiLanguage) {
         Box(Modifier.fillMaxSize()) {
             AuroraBackdrop {
                 Column(
@@ -142,6 +142,8 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                 SettingsSheetContent(
                     state = state,
                     onThemeChange = viewModel::setThemeMode,
+                    onPaletteChange = viewModel::setPalette,
+                    onDynamicColorChange = viewModel::setDynamicColor,
                     onUiLanguageChange = viewModel::setUiLanguage,
                     onAutoDetectChange = viewModel::setAutoDetect,
                     onWifiOnlyChange = viewModel::setWifiOnly,

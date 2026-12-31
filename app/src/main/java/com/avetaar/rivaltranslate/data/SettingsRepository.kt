@@ -29,6 +29,18 @@ class SettingsRepository(context: Context) {
 
     fun targetLanguage(): String = prefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET) ?: DEFAULT_TARGET
 
+    fun palette(): Int = prefs.getInt(KEY_PALETTE, 0)
+
+    fun savePalette(value: Int) {
+        prefs.edit().putInt(KEY_PALETTE, value).apply()
+    }
+
+    fun dynamicColor(): Boolean = prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
+
+    fun saveDynamicColor(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, enabled).apply()
+    }
+
     fun autoDetect(): Boolean = prefs.getBoolean(KEY_AUTO_DETECT, true)
 
     fun saveAutoDetect(enabled: Boolean) {
@@ -52,6 +64,8 @@ class SettingsRepository(context: Context) {
         const val PREFS_NAME = "RIVAL_Translate_settings"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_UI_LANGUAGE = "ui_language"
+        const val KEY_PALETTE = "palette"
+        const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_SOURCE_LANGUAGE = "source_language"
         const val KEY_TARGET_LANGUAGE = "target_language"
         const val KEY_AUTO_DETECT = "auto_detect"
