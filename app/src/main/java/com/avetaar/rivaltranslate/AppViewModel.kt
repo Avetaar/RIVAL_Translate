@@ -236,9 +236,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 withContext(Dispatchers.Default) { detector.detect(trimmed) }
             }.getOrNull() ?: return@launch
             val state = _uiState.value
-            if (detected == state.sourceLanguage || detected == state.targetLanguage) return@launch
+            if (detected == state.sourceLanguage) return@launch
             if (detected !in LanguageCatalog.codes) return@launch
-            _uiState.update { it.copy(sourceLanguage = detected, errorMessage = null) }
+            if (detected == state.targetLanguage) {
+                _uiState.update {
+                    it.copy(sourceLanguage = detected, targetLanguage = state.sourceLanguage, errorMessage = null)
+                }
+                settingsRepository.saveLanguagePair(detected, state.sourceLanguage)
+            } else {
+                _uiState.update { it.copy(sourceLanguage = detected, errorMessage = null) }
+                settingsRepository.saveLanguagePair(detected, state.targetLanguage)
+            }
             scheduleTranslation(0)
         }
     }

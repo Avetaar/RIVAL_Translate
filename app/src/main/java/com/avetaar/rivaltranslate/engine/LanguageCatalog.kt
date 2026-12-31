@@ -13,7 +13,7 @@ data class AppLanguage(
 
 object LanguageCatalog {
 
-    private val arabicLocale: Locale = Locale("ar")
+    private val arabicLocale: Locale = Locale.forLanguageTag("ar")
 
     val languages: List<AppLanguage> = TranslateLanguage.getAllLanguages()
         .distinct()

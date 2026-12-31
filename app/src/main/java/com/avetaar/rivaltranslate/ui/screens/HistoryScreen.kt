@@ -158,5 +158,5 @@ private fun HistoryCard(entry: TranslationEntry, onCopy: () -> Unit) {
 }
 
 private fun formatTime(timestamp: Long): String =
-    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale("ar"))
+    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.forLanguageTag("ar"))
         .format(Date(timestamp))
