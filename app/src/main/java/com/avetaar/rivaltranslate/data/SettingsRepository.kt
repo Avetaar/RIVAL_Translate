@@ -4,7 +4,7 @@ package com.avetaar.rivaltranslate.data
 
 import android.content.Context
 
-enum class ThemeMode { Dark, Light, System }
+enum class ThemeMode { Dark, Light, System, Amoled }
 
 class SettingsRepository(context: Context) {
 
