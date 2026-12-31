@@ -33,6 +33,7 @@ import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
 import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun LanguagePickerContent(
@@ -71,7 +72,7 @@ fun LanguagePickerContent(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = language.arabicName,
+                        text = LanguageCatalog.displayName(language, rivalStrings().UI_LANGUAGE),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary,
                         maxLines = 1,
@@ -93,13 +94,13 @@ fun LanguagePickerContent(
                     )
                     downloaded -> Icon(
                         imageVector = Icons.Outlined.Check,
-                        contentDescription = RivalText.PACK_READY,
+                        contentDescription = rivalStrings().PACK_READY,
                         tint = if (selected) colors.accent else colors.ready,
                         modifier = Modifier.size(20.dp),
                     )
                     else -> Icon(
                         imageVector = Icons.Outlined.Download,
-                        contentDescription = RivalText.PACK_DOWNLOAD,
+                        contentDescription = rivalStrings().PACK_DOWNLOAD,
                         tint = colors.textTertiary,
                         modifier = Modifier.size(18.dp),
                     )

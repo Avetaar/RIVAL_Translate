@@ -40,6 +40,7 @@ data class AppUiState(
     val history: List<TranslationEntry> = emptyList(),
     val autoDetect: Boolean = true,
     val wifiOnly: Boolean = false,
+    val uiLanguage: String = "ar",
 ) {
     val missingPacks: List<String>
         get() = listOf(sourceLanguage, targetLanguage).filter { it !in downloadedPacks }.distinct()
@@ -67,6 +68,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             history = historyRepository.load(),
             autoDetect = settingsRepository.autoDetect(),
             wifiOnly = settingsRepository.wifiOnly(),
+            uiLanguage = settingsRepository.uiLanguage(),
         )
         refreshPacks()
     }
@@ -91,6 +93,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(tab = RivalTab.Translate, inputText = text, errorMessage = null) }
         if (_uiState.value.autoDetect) scheduleDetection(text)
         scheduleTranslation(0)
+    }
+
+    fun setUiLanguage(language: String) {
+        settingsRepository.saveUiLanguage(language)
+        _uiState.update { it.copy(uiLanguage = language) }
     }
 
     fun setAutoDetect(enabled: Boolean) {

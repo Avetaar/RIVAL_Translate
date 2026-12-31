@@ -40,6 +40,7 @@ import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun HistoryScreen(
@@ -66,13 +67,13 @@ fun HistoryScreen(
             )
             Spacer(Modifier.height(18.dp))
             Text(
-                text = RivalText.HISTORY_TITLE,
+                text = rivalStrings().HISTORY_TITLE,
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.textPrimary,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = RivalText.HISTORY_EMPTY,
+                text = rivalStrings().HISTORY_EMPTY,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textTertiary,
                 textAlign = TextAlign.Center,
@@ -90,13 +91,13 @@ fun HistoryScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${state.history.size} ${RivalText.SAVED}",
+                    text = "${state.history.size} ${rivalStrings().SAVED}",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textTertiary,
                     modifier = Modifier.weight(1f),
                 )
                 AuroraPillButton(
-                    text = RivalText.HISTORY_CLEAR,
+                    text = rivalStrings().HISTORY_CLEAR,
                     onClick = onClear,
                     icon = Icons.Outlined.Delete,
                 )
@@ -105,7 +106,7 @@ fun HistoryScreen(
         items(items = state.history) { entry ->
             HistoryCard(
                 entry = entry,
-                onCopy = { copyToClipboard(context, entry.translatedText) },
+                onCopy = { copyToClipboard(context, entry.translatedText, rivalStrings().COPIED) },
             )
         }
     }
@@ -117,7 +118,7 @@ private fun HistoryCard(entry: TranslationEntry, onCopy: () -> Unit) {
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "${LanguageCatalog.nameOf(entry.sourceLanguage)} ${RivalText.TO_LANGUAGE} ${LanguageCatalog.nameOf(entry.targetLanguage)}",
+                text = "${LanguageCatalog.nameOf(entry.sourceLanguage, rivalStrings().UI_LANGUAGE)} ${rivalStrings().TO_LANGUAGE} ${LanguageCatalog.nameOf(entry.targetLanguage, rivalStrings().UI_LANGUAGE)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,
                 maxLines = 1,
@@ -132,7 +133,7 @@ private fun HistoryCard(entry: TranslationEntry, onCopy: () -> Unit) {
             IconButton(onClick = onCopy, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = RivalText.COPY,
+                    contentDescription = rivalStrings().COPY,
                     tint = colors.accent,
                     modifier = Modifier.size(16.dp),
                 )

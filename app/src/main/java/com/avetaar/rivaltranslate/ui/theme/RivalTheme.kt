@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.avetaar.rivaltranslate.data.ThemeMode
+import com.avetaar.rivaltranslate.ui.ArabicStrings
+import com.avetaar.rivaltranslate.ui.EnglishStrings
+import com.avetaar.rivaltranslate.ui.LocalRivalStrings
 
 @Immutable
 data class AuroraColors(
@@ -109,7 +112,7 @@ private val RivalShapes = Shapes(
 )
 
 @Composable
-fun RivalTranslateTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
+fun RivalTranslateTheme(themeMode: ThemeMode, uiLanguage: String = "ar", content: @Composable () -> Unit) {
     val dark = when (themeMode) {
         ThemeMode.Dark -> true
         ThemeMode.Light -> false
@@ -147,9 +150,12 @@ fun RivalTranslateTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
             onError = Color.White,
         )
     }
+    val strings = if (uiLanguage == "en") EnglishStrings else ArabicStrings
+    val direction = if (uiLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     CompositionLocalProvider(
         LocalAuroraColors provides aurora,
-        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalRivalStrings provides strings,
+        LocalLayoutDirection provides direction,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

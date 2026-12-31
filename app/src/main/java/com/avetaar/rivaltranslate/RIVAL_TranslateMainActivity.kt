@@ -39,6 +39,8 @@ import com.avetaar.rivaltranslate.ui.screens.LanguagesScreen
 import com.avetaar.rivaltranslate.ui.screens.SettingsSheetContent
 import com.avetaar.rivaltranslate.ui.screens.TranslateScreen
 import com.avetaar.rivaltranslate.ui.theme.RivalTranslateTheme
+import com.avetaar.rivaltranslate.ui.RivalStrings
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 class RIVAL_TranslateMainActivity : ComponentActivity() {
 
@@ -72,7 +74,7 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
     var showSettings by remember { mutableStateOf(false) }
     var pickerTarget by remember { mutableStateOf<PickerTarget?>(null) }
 
-    RivalTranslateTheme(themeMode = state.themeMode) {
+    RivalTranslateTheme(themeMode = state.themeMode, uiLanguage = state.uiLanguage) {
         Box(Modifier.fillMaxSize()) {
             AuroraBackdrop {
                 Column(
@@ -81,8 +83,8 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                         .systemBarsPadding(),
                 ) {
                     AuroraTopBar(
-                        title = RivalText.APP_TITLE,
-                        subtitle = tabSubtitle(state.tab),
+                        title = rivalStrings().APP_TITLE,
+                        subtitle = tabSubtitle(state.tab, rivalStrings()),
                         onSettings = { showSettings = true },
                         leading = {
                             Image(
@@ -136,11 +138,12 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
             AuroraSheet(
                 visible = showSettings,
                 onDismiss = { showSettings = false },
-                title = RivalText.SETTINGS_TITLE,
+                title = rivalStrings().SETTINGS_TITLE,
             ) {
                 SettingsSheetContent(
                     state = state,
                     onThemeChange = viewModel::setThemeMode,
+                    onUiLanguageChange = viewModel::setUiLanguage,
                     onAutoDetectChange = viewModel::setAutoDetect,
                     onWifiOnlyChange = viewModel::setWifiOnly,
                 )
@@ -150,7 +153,7 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
             AuroraSheet(
                 visible = target != null,
                 onDismiss = { pickerTarget = null },
-                title = if (target == PickerTarget.Target) RivalText.PICKER_TARGET_TITLE else RivalText.PICKER_SOURCE_TITLE,
+                title = if (target == PickerTarget.Target) rivalStrings().PICKER_TARGET_TITLE else rivalStrings().PICKER_SOURCE_TITLE,
             ) {
                 if (target != null) {
                     LanguagePickerContent(
@@ -172,8 +175,8 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
     }
 }
 
-private fun tabSubtitle(tab: RivalTab): String = when (tab) {
-    RivalTab.Translate -> RivalText.SUBTITLE_TRANSLATE
-    RivalTab.Languages -> RivalText.SUBTITLE_LANGUAGES
-    RivalTab.History -> RivalText.SUBTITLE_HISTORY
+private fun tabSubtitle(tab: RivalTab, strings: RivalStrings): String = when (tab) {
+    RivalTab.Translate -> strings.SUBTITLE_TRANSLATE
+    RivalTab.Languages -> strings.SUBTITLE_LANGUAGES
+    RivalTab.History -> strings.SUBTITLE_HISTORY
 }

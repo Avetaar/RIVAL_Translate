@@ -55,6 +55,7 @@ import com.avetaar.rivaltranslate.ui.RivalSpeaker
 import com.avetaar.rivaltranslate.ui.copyToClipboard
 import com.avetaar.rivaltranslate.ui.shareText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun TranslateScreen(
@@ -91,13 +92,13 @@ fun TranslateScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             LanguageChip(
-                name = LanguageCatalog.nameOf(state.sourceLanguage),
+                name = LanguageCatalog.nameOf(state.sourceLanguage, rivalStrings().UI_LANGUAGE),
                 onClick = onPickSource,
                 modifier = Modifier.weight(1f),
             )
             SwapButton(onClick = onSwap)
             LanguageChip(
-                name = LanguageCatalog.nameOf(state.targetLanguage),
+                name = LanguageCatalog.nameOf(state.targetLanguage, rivalStrings().UI_LANGUAGE),
                 onClick = onPickTarget,
                 modifier = Modifier.weight(1f),
             )
@@ -106,19 +107,19 @@ fun TranslateScreen(
         if (state.downloadedPacks.isEmpty() && !state.packsLoading) {
             GlassCard {
                 Text(
-                    text = RivalText.NO_PACKS_TITLE,
+                    text = rivalStrings().NO_PACKS_TITLE,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = RivalText.NO_PACKS_BODY,
+                    text = rivalStrings().NO_PACKS_BODY,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textTertiary,
                 )
                 Spacer(Modifier.height(14.dp))
                 AuroraPrimaryButton(
-                    text = RivalText.NO_PACKS_ACTION,
+                    text = rivalStrings().NO_PACKS_ACTION,
                     onClick = onOpenLanguages,
                     icon = Icons.Outlined.Download,
                     modifier = Modifier.fillMaxWidth(),
@@ -129,7 +130,7 @@ fun TranslateScreen(
         GlassCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = RivalText.SOURCE_LABEL,
+                    text = rivalStrings().SOURCE_LABEL,
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textTertiary,
                     modifier = Modifier.weight(1f),
@@ -138,7 +139,7 @@ fun TranslateScreen(
                     IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = RivalText.CLEAR_INPUT,
+                            contentDescription = rivalStrings().CLEAR_INPUT,
                             tint = colors.textTertiary,
                             modifier = Modifier.size(17.dp),
                         )
@@ -157,7 +158,7 @@ fun TranslateScreen(
                 decorationBox = { inner ->
                     if (state.inputText.isEmpty()) {
                         Text(
-                            text = RivalText.SOURCE_PLACEHOLDER,
+                            text = rivalStrings().SOURCE_PLACEHOLDER,
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.textTertiary,
                         )
@@ -167,7 +168,7 @@ fun TranslateScreen(
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "${state.inputText.length} ${RivalText.CHARACTERS}",
+                    text = "${state.inputText.length} ${rivalStrings().CHARACTERS}",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                     modifier = Modifier.weight(1f),
@@ -191,12 +192,12 @@ fun TranslateScreen(
         } else {
             OutputCard(
                 text = state.translatedText,
-                onCopy = { copyToClipboard(context, state.translatedText) },
-                onShare = { shareText(context, state.translatedText) },
+                onCopy = { copyToClipboard(context, state.translatedText, rivalStrings().COPIED) },
+                onShare = { shareText(context, state.translatedText, rivalStrings().SHARE) },
                 onSpeak = {
                     val spoken = speaker.speak(state.translatedText, state.targetLanguage)
                     if (!spoken) {
-                        Toast.makeText(context, RivalText.TTS_UNAVAILABLE, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, rivalStrings().TTS_UNAVAILABLE, Toast.LENGTH_SHORT).show()
                     }
                 },
             )
@@ -204,7 +205,7 @@ fun TranslateScreen(
 
         if (state.errorMessage != null) {
             Text(
-                text = RivalText.ERROR_PREFIX + state.errorMessage,
+                text = rivalStrings().ERROR_PREFIX + state.errorMessage,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.danger,
             )
@@ -257,7 +258,7 @@ private fun SwapButton(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Outlined.SwapHoriz,
-            contentDescription = RivalText.SWAP_LANGUAGES,
+            contentDescription = rivalStrings().SWAP_LANGUAGES,
             tint = colors.accent,
         )
     }
@@ -277,7 +278,7 @@ private fun OutputCard(
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = RivalText.OUTPUT_LABEL,
+                text = rivalStrings().OUTPUT_LABEL,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textTertiary,
                 modifier = Modifier.weight(1f),
@@ -285,7 +286,7 @@ private fun OutputCard(
             IconButton(onClick = onSpeak, enabled = enabled, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = RivalText.SPEAK,
+                    contentDescription = rivalStrings().SPEAK,
                     tint = if (enabled) activeTint else idleTint,
                     modifier = Modifier.size(18.dp),
                 )
@@ -293,7 +294,7 @@ private fun OutputCard(
             IconButton(onClick = onShare, enabled = enabled, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.Share,
-                    contentDescription = RivalText.SHARE,
+                    contentDescription = rivalStrings().SHARE,
                     tint = if (enabled) activeTint else idleTint,
                     modifier = Modifier.size(17.dp),
                 )
@@ -301,7 +302,7 @@ private fun OutputCard(
             IconButton(onClick = onCopy, enabled = enabled, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = RivalText.COPY,
+                    contentDescription = rivalStrings().COPY,
                     tint = if (enabled) activeTint else idleTint,
                     modifier = Modifier.size(17.dp),
                 )
@@ -309,7 +310,7 @@ private fun OutputCard(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = if (text.isBlank()) RivalText.OUTPUT_PLACEHOLDER else text,
+            text = if (text.isBlank()) rivalStrings().OUTPUT_PLACEHOLDER else text,
             style = MaterialTheme.typography.bodyLarge,
             color = if (text.isBlank()) colors.textTertiary else colors.textPrimary,
         )
@@ -321,13 +322,13 @@ private fun MissingPacksCard(missing: List<String>, downloading: Set<String>, on
     val colors = LocalAuroraColors.current
     GlassCard {
         Text(
-            text = RivalText.MISSING_PACKS_TITLE,
+            text = rivalStrings().MISSING_PACKS_TITLE,
             style = MaterialTheme.typography.titleMedium,
             color = colors.textPrimary,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = missing.joinToString(separator = " · ") { LanguageCatalog.nameOf(it) },
+            text = missing.joinToString(separator = " · ") { LanguageCatalog.nameOf(it, rivalStrings().UI_LANGUAGE) },
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
         )
@@ -341,14 +342,14 @@ private fun MissingPacksCard(missing: List<String>, downloading: Set<String>, on
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = RivalText.PACK_DOWNLOADING,
+                    text = rivalStrings().PACK_DOWNLOADING,
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textSecondary,
                 )
             }
         } else {
             AuroraPrimaryButton(
-                text = RivalText.MISSING_PACKS_ACTION,
+                text = rivalStrings().MISSING_PACKS_ACTION,
                 onClick = onDownload,
                 icon = Icons.Outlined.Download,
                 modifier = Modifier.fillMaxWidth(),

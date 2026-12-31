@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.RivalTab
 import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun AuroraBackdrop(content: @Composable BoxScope.() -> Unit) {
@@ -252,9 +253,9 @@ fun AuroraBottomBar(
 private fun BottomBarItem(tab: RivalTab, active: Boolean, onClick: () -> Unit) {
     val colors = LocalAuroraColors.current
     val label = when (tab) {
-        RivalTab.Translate -> RivalText.TAB_TRANSLATE
-        RivalTab.Languages -> RivalText.TAB_LANGUAGES
-        RivalTab.History -> RivalText.TAB_HISTORY
+        RivalTab.Translate -> rivalStrings().TAB_TRANSLATE
+        RivalTab.Languages -> rivalStrings().TAB_LANGUAGES
+        RivalTab.History -> rivalStrings().TAB_HISTORY
     }
     val icon: ImageVector = when (tab) {
         RivalTab.Translate -> Icons.Outlined.Translate
@@ -316,7 +317,7 @@ fun AuroraTopBar(
         IconButton(onClick = onSettings) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
-                contentDescription = RivalText.SETTINGS_TITLE,
+                contentDescription = rivalStrings().SETTINGS_TITLE,
                 tint = colors.textSecondary,
             )
         }
@@ -389,7 +390,7 @@ fun AuroraSheet(
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Outlined.Close, contentDescription = RivalText.SETTINGS_TITLE, tint = colors.textSecondary)
+                        Icon(Icons.Outlined.Close, contentDescription = rivalStrings().SETTINGS_TITLE, tint = colors.textSecondary)
                     }
                 }
                 Column(

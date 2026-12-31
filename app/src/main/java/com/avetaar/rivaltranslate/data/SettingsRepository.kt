@@ -10,6 +10,12 @@ class SettingsRepository(context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    fun uiLanguage(): String = prefs.getString(KEY_UI_LANGUAGE, "ar") ?: "ar"
+
+    fun saveUiLanguage(language: String) {
+        prefs.edit().putString(KEY_UI_LANGUAGE, language).apply()
+    }
+
     fun themeMode(): ThemeMode {
         val stored = prefs.getInt(KEY_THEME_MODE, ThemeMode.values().size)
         return ThemeMode.values().getOrNull(stored) ?: ThemeMode.Dark
@@ -45,6 +51,7 @@ class SettingsRepository(context: Context) {
     private companion object {
         const val PREFS_NAME = "RIVAL_Translate_settings"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_UI_LANGUAGE = "ui_language"
         const val KEY_SOURCE_LANGUAGE = "source_language"
         const val KEY_TARGET_LANGUAGE = "target_language"
         const val KEY_AUTO_DETECT = "auto_detect"

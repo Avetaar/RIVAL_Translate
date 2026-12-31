@@ -48,6 +48,7 @@ import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraPillButton
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun LanguagesScreen(
@@ -68,6 +69,7 @@ fun LanguagesScreen(
         } else {
             LanguageCatalog.languages.filter { language ->
                 language.arabicName.contains(trimmed) ||
+                    language.englishName.contains(trimmed, ignoreCase = true) ||
                     language.nativeName.contains(trimmed, ignoreCase = true) ||
                     language.code.contains(trimmed, ignoreCase = true)
             }
@@ -80,7 +82,7 @@ fun LanguagesScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = RivalText.PACK_INSTALLED_COUNT,
+                            text = rivalStrings().PACK_INSTALLED_COUNT,
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.textTertiary,
                         )
@@ -92,27 +94,27 @@ fun LanguagesScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "${RivalText.OF_TOTAL} ${LanguageCatalog.languages.size}",
+                                text = "${rivalStrings().OF_TOTAL} ${LanguageCatalog.languages.size}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textTertiary,
                             )
                         }
                     }
                     Text(
-                        text = RivalText.PACK_ESTIMATE,
+                        text = rivalStrings().PACK_ESTIMATE,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textTertiary,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = RivalText.LANGUAGES_HINT,
+                    text = rivalStrings().LANGUAGES_HINT,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textTertiary,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "${RivalText.STORAGE_ESTIMATE}: ${state.downloadedPacks.size * PACK_SIZE_MB} ${RivalText.MB}",
+                    text = "${rivalStrings().STORAGE_ESTIMATE}: ${state.downloadedPacks.size * PACK_SIZE_MB} ${rivalStrings().MB}",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                 )
@@ -139,7 +141,7 @@ fun LanguagesScreen(
             if (filtered.isEmpty()) {
                 item {
                     Text(
-                        text = RivalText.LANGUAGES_EMPTY_SEARCH,
+                        text = rivalStrings().LANGUAGES_EMPTY_SEARCH,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textTertiary,
                         modifier = Modifier.padding(top = 24.dp),
@@ -157,7 +159,7 @@ fun LanguagesScreen(
                     ) {
                         if (confirmDeleteAll) {
                             AuroraPillButton(
-                                text = RivalText.CONFIRM_DELETE_ALL,
+                                text = rivalStrings().CONFIRM_DELETE_ALL,
                                 onClick = {
                                     confirmDeleteAll = false
                                     onDeleteAll()
@@ -165,13 +167,13 @@ fun LanguagesScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             AuroraPillButton(
-                                text = RivalText.CANCEL,
+                                text = rivalStrings().CANCEL,
                                 onClick = { confirmDeleteAll = false },
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
                             AuroraPillButton(
-                                text = RivalText.DELETE_ALL_PACKS,
+                                text = rivalStrings().DELETE_ALL_PACKS,
                                 onClick = { confirmDeleteAll = true },
                                 icon = Icons.Outlined.Delete,
                                 modifier = Modifier.weight(1f),
@@ -216,7 +218,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     Text(
-                        text = RivalText.LANGUAGES_SEARCH,
+                        text = rivalStrings().LANGUAGES_SEARCH,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textTertiary,
                     )
@@ -228,7 +230,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(30.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
-                    contentDescription = RivalText.CLEAR_INPUT,
+                    contentDescription = rivalStrings().CLEAR_INPUT,
                     tint = colors.textTertiary,
                     modifier = Modifier.size(16.dp),
                 )
@@ -254,7 +256,7 @@ private fun LanguagePackRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = language.arabicName,
+                    text = LanguageCatalog.displayName(language, rivalStrings().UI_LANGUAGE),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     maxLines = 1,
@@ -277,28 +279,28 @@ private fun LanguagePackRow(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = RivalText.PACK_DOWNLOADING,
+                        text = rivalStrings().PACK_DOWNLOADING,
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.textSecondary,
                     )
                 }
                 downloaded -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = RivalText.PACK_READY,
+                        text = rivalStrings().PACK_READY,
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.ready,
                     )
                     IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = RivalText.PACK_DELETE_CONFIRM,
+                            contentDescription = rivalStrings().PACK_DELETE_CONFIRM,
                             tint = colors.textTertiary,
                             modifier = Modifier.size(19.dp),
                         )
                     }
                 }
                 else -> AuroraPillButton(
-                    text = RivalText.PACK_DOWNLOAD,
+                    text = rivalStrings().PACK_DOWNLOAD,
                     onClick = onDownload,
                     icon = Icons.Outlined.Download,
                 )

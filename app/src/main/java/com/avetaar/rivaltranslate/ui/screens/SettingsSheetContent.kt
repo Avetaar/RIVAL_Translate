@@ -26,11 +26,13 @@ import com.avetaar.rivaltranslate.ui.RivalText
 import com.avetaar.rivaltranslate.ui.components.AuroraCapsule
 import com.avetaar.rivaltranslate.ui.components.GlassCard
 import com.avetaar.rivaltranslate.ui.theme.LocalAuroraColors
+import com.avetaar.rivaltranslate.ui.rivalStrings
 
 @Composable
 fun SettingsSheetContent(
     state: AppUiState,
     onThemeChange: (ThemeMode) -> Unit,
+    onUiLanguageChange: (String) -> Unit,
     onAutoDetectChange: (Boolean) -> Unit,
     onWifiOnlyChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -43,25 +45,25 @@ fun SettingsSheetContent(
             .padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionTitle(RivalText.SETTINGS_APPEARANCE)
+        SectionTitle(rivalStrings().SETTINGS_APPEARANCE)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ThemeOption(
-                text = RivalText.THEME_DARK,
+                text = rivalStrings().THEME_DARK,
                 selected = state.themeMode == ThemeMode.Dark,
                 onClick = { onThemeChange(ThemeMode.Dark) },
                 modifier = Modifier.weight(1f),
             )
             ThemeOption(
-                text = RivalText.THEME_LIGHT,
+                text = rivalStrings().THEME_LIGHT,
                 selected = state.themeMode == ThemeMode.Light,
                 onClick = { onThemeChange(ThemeMode.Light) },
                 modifier = Modifier.weight(1f),
             )
             ThemeOption(
-                text = RivalText.THEME_SYSTEM,
+                text = rivalStrings().THEME_SYSTEM,
                 selected = state.themeMode == ThemeMode.System,
                 onClick = { onThemeChange(ThemeMode.System) },
                 modifier = Modifier.weight(1f),
@@ -69,39 +71,59 @@ fun SettingsSheetContent(
         }
 
         Spacer(Modifier.height(6.dp))
-        SectionTitle(RivalText.SETTINGS_TRANSLATION)
+        SectionTitle(rivalStrings().SETTINGS_LANGUAGE)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ThemeOption(
+                text = rivalStrings().LANG_ARABIC,
+                selected = state.uiLanguage == "ar",
+                onClick = { onUiLanguageChange("ar") },
+                modifier = Modifier.weight(1f),
+            )
+            ThemeOption(
+                text = rivalStrings().LANG_ENGLISH,
+                selected = state.uiLanguage == "en",
+                onClick = { onUiLanguageChange("en") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+        SectionTitle(rivalStrings().SETTINGS_TRANSLATION)
         GlassCard {
             ToggleRow(
-                text = RivalText.SETTING_AUTO_DETECT,
+                text = rivalStrings().SETTING_AUTO_DETECT,
                 checked = state.autoDetect,
                 onCheckedChange = onAutoDetectChange,
             )
             ToggleRow(
-                text = RivalText.SETTING_WIFI_ONLY,
+                text = rivalStrings().SETTING_WIFI_ONLY,
                 checked = state.wifiOnly,
                 onCheckedChange = onWifiOnlyChange,
             )
         }
 
         Spacer(Modifier.height(6.dp))
-        SectionTitle(RivalText.SETTINGS_ENGINE)
+        SectionTitle(rivalStrings().SETTINGS_ENGINE)
         GlassCard {
             Text(
-                text = RivalText.SETTINGS_ENGINE_BODY,
+                text = rivalStrings().SETTINGS_ENGINE_BODY,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textTertiary,
             )
         }
 
         Spacer(Modifier.height(6.dp))
-        SectionTitle(RivalText.SETTINGS_ABOUT)
+        SectionTitle(rivalStrings().SETTINGS_ABOUT)
         GlassCard {
-            AboutLine(RivalText.ABOUT_DEVELOPER)
-            AboutLine(RivalText.ABOUT_TELEGRAM)
-            AboutLine(RivalText.ABOUT_CHANNEL)
-            AboutLine(RivalText.VERSION_LABEL)
-            AboutLine(RivalText.ABOUT_RIGHTS)
-            AboutLine(RivalText.ABOUT_NOTICE)
+            AboutLine(rivalStrings().ABOUT_DEVELOPER)
+            AboutLine(rivalStrings().ABOUT_TELEGRAM)
+            AboutLine(rivalStrings().ABOUT_CHANNEL)
+            AboutLine(rivalStrings().VERSION_LABEL)
+            AboutLine(rivalStrings().ABOUT_RIGHTS)
+            AboutLine(rivalStrings().ABOUT_NOTICE)
         }
     }
 }
