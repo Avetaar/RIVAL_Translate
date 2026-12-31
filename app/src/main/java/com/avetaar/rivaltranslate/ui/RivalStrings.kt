@@ -144,6 +144,12 @@ data class RivalStrings(
     val SRT_DONE: String,
     val SRT_FAILED: String,
     val SRT_TRANSLATING: String,
+    val TOOL_OCR: String,
+    val TOOL_OCR_DESC: String,
+    val OCR_CAPTURE: String,
+    val OCR_PICK: String,
+    val OCR_HINT: String,
+    val OCR_RECOGNIZED: String,
 )
 
 val ArabicStrings = RivalStrings(
@@ -191,7 +197,7 @@ val ArabicStrings = RivalStrings(
     ABOUT_CHANNEL = RIVAL_Rights.CHANNEL,
     ABOUT_RIGHTS = "فريق " + RIVAL_Rights.TEAM + " — جميع الحقوق محفوظة",
     ABOUT_NOTICE = RIVAL_Rights.NOTICE,
-    VERSION_LABEL = "الإصدار 0.0.2",
+    VERSION_LABEL = "الإصدار 1.0.0",
     COPIED = "نُسخ النص",
     ERROR_PREFIX = "خطأ: ",
     LANGUAGE_PICKER_TITLE = "اختر اللغة",
@@ -281,6 +287,12 @@ val ArabicStrings = RivalStrings(
     SRT_DONE = "تمت ترجمة الملف وحفظه",
     SRT_FAILED = "تعذّرت العملية",
     SRT_TRANSLATING = "جارٍ ترجمة الملف…",
+    TOOL_OCR = "الكاميرا (OCR)",
+    TOOL_OCR_DESC = "صوّر نصًا من صورة واستخرجه للترجمة (لاتيني)",
+    OCR_CAPTURE = "التقاط صورة",
+    OCR_PICK = "اختيار من المعرض",
+    OCR_HINT = "استخراج النص يعمل مع النصوص اللاتينية.",
+    OCR_RECOGNIZED = "النص المستخرج",
 )
 
 val EnglishStrings = RivalStrings(
@@ -328,7 +340,7 @@ val EnglishStrings = RivalStrings(
     ABOUT_CHANNEL = RIVAL_Rights.CHANNEL,
     ABOUT_RIGHTS = "Team " + RIVAL_Rights.TEAM + " — All rights reserved",
     ABOUT_NOTICE = RIVAL_Rights.NOTICE,
-    VERSION_LABEL = "Version 0.0.2",
+    VERSION_LABEL = "Version 1.0.0",
     COPIED = "Text copied",
     ERROR_PREFIX = "Error: ",
     LANGUAGE_PICKER_TITLE = "Choose a language",
@@ -418,6 +430,12 @@ val EnglishStrings = RivalStrings(
     SRT_DONE = "File translated and saved",
     SRT_FAILED = "Could not complete",
     SRT_TRANSLATING = "Translating the file…",
+    TOOL_OCR = "Camera (OCR)",
+    TOOL_OCR_DESC = "Capture text from an image and translate it (Latin)",
+    OCR_CAPTURE = "Capture photo",
+    OCR_PICK = "Pick from gallery",
+    OCR_HINT = "Text extraction works with Latin-script text.",
+    OCR_RECOGNIZED = "Extracted text",
 )
 
 val LocalRivalStrings = staticCompositionLocalOf { ArabicStrings }

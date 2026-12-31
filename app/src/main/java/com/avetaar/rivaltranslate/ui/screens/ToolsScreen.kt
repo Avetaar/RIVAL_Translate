@@ -3,6 +3,8 @@
 package com.avetaar.rivaltranslate.ui.screens
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.provider.MediaStore
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.net.Uri
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Language
@@ -59,6 +62,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.avetaar.rivaltranslate.AppUiState
 import com.avetaar.rivaltranslate.AppViewModel
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.avetaar.rivaltranslate.data.Phrases
 import com.avetaar.rivaltranslate.data.UpdateChecker
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
@@ -72,7 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class ToolRoute { Menu, Phrases, Conversation, Vocabulary, Stats, Backup, Update, Srt }
+private enum class ToolRoute { Menu, Phrases, Conversation, Vocabulary, Stats, Backup, Update, Srt, Ocr }
 
 @Composable
 fun ToolsScreen(
@@ -93,6 +99,7 @@ fun ToolsScreen(
         ToolRoute.Update -> UpdateScreen(onBack = { route = ToolRoute.Menu }, modifier = modifier)
         ToolRoute.Conversation -> ConversationScreen(state = state, viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
         ToolRoute.Srt -> SrtScreen(state = state, viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
+        ToolRoute.Ocr -> OcrScreen(state = state, viewModel = viewModel, onBack = { route = ToolRoute.Menu }, modifier = modifier)
     }
 }
 
@@ -136,6 +143,9 @@ private fun ToolsMenu(onOpen: (ToolRoute) -> Unit, modifier: Modifier = Modifier
         }
         item {
             ToolCard(strings.TOOL_SRT, strings.TOOL_SRT_DESC, Icons.Outlined.Subtitles) { onOpen(ToolRoute.Srt) }
+        }
+        item {
+            ToolCard(strings.TOOL_OCR, strings.TOOL_OCR_DESC, Icons.Outlined.DocumentScanner) { onOpen(ToolRoute.Ocr) }
         }
         item {
             ToolCard(strings.TOOL_VOCAB, strings.TOOL_VOCAB_DESC, Icons.Outlined.Bookmarks) { onOpen(ToolRoute.Vocabulary) }
@@ -744,5 +754,110 @@ private fun SrtScreen(
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.ready)
             }
         }
+    }
+}
+
+@Composable
+private fun OcrScreen(
+    state: AppUiState,
+    viewModel: AppViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = rivalStrings()
+    val colors = LocalAuroraColors.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var recognized by remember { mutableStateOf("") }
+    var translated by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun recognize(bitmap: Bitmap) {
+        busy = true
+        message = null
+        translated = ""
+        val image = InputImage.fromBitmap(bitmap, 0)
+        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        recognizer.process(image)
+            .addOnSuccessListener { visionText ->
+                recognized = visionText.text
+                recognizer.close()
+                scope.launch {
+                    translated = runCatching {
+                        viewModel.translateOnce(recognized, state.sourceLanguage, state.targetLanguage)
+                    }.getOrDefault("")
+                    busy = false
+                }
+            }
+            .addOnFailureListener {
+                recognizer.close()
+                busy = false
+                message = strings.OCR_HINT
+            }
+    }
+
+    val captureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        if (bitmap != null) recognize(bitmap)
+    }
+    val pickLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val bitmap = runCatching { MediaStore.Images.Media.getBitmap(context.contentResolver, uri) }.getOrNull()
+            if (bitmap != null) recognize(bitmap)
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SubHeader(strings.TOOL_OCR, onBack)
+        GlassCard {
+            Text(strings.TOOL_OCR_DESC, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+            Spacer(Modifier.height(12.dp))
+            AuroraPrimaryButton(
+                text = strings.OCR_CAPTURE,
+                onClick = {
+                    val launched = runCatching { captureLauncher.launch(null) }.isSuccess
+                    if (!launched) message = strings.OCR_HINT
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            AuroraPillButton(
+                text = strings.OCR_PICK,
+                onClick = { pickLauncher.launch("image/*") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(strings.OCR_HINT, style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
+        }
+        if (busy) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = colors.accent, strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(strings.TRANSLATING, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+        }
+        if (recognized.isNotBlank()) {
+            GlassCard {
+                Text(strings.OCR_RECOGNIZED, style = MaterialTheme.typography.labelMedium, color = colors.textTertiary)
+                Spacer(Modifier.height(4.dp))
+                Text(recognized, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                if (translated.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(strings.OUTPUT_LABEL, style = MaterialTheme.typography.labelMedium, color = colors.textTertiary)
+                    Spacer(Modifier.height(4.dp))
+                    Text(translated, style = MaterialTheme.typography.bodyLarge, color = colors.textPrimary)
+                }
+            }
+        }
+        message?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+        }
+        Spacer(Modifier.height(24.dp))
     }
 }
