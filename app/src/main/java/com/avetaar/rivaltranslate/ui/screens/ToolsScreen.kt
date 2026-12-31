@@ -501,7 +501,6 @@ private fun UpdateScreen(
     }
 }
 
-@Composable
 private fun recognitionIntent(languageTag: String, prompt: String): Intent =
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
