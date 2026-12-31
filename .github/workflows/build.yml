@@ -12,6 +12,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -58,3 +60,13 @@ jobs:
           name: RIVAL_Translate-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish dev prerelease
+        if: github.ref == 'refs/heads/release/1.0.0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk RIVAL_Translate-1.0.0.apk
+          gh release delete dev-1.0.0 -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create dev-1.0.0 RIVAL_Translate-1.0.0.apk -R "$GITHUB_REPOSITORY" --prerelease --title "dev-1.0.0" --notes "internal CI build"
+
