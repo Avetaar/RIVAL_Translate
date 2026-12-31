@@ -130,7 +130,7 @@ data class RivalStrings(
     val CAT_TRAVEL: String,
     val CAT_FOOD: String,
     val CAT_EMERGENCY: String,
-}
+)
 
 val ArabicStrings = RivalStrings(
     UI_LANGUAGE = "ar",
