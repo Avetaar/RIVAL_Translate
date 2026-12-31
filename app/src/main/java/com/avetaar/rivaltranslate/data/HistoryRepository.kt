@@ -24,6 +24,7 @@ class HistoryRepository(context: Context) {
                             sourceLanguage = item.optString(KEY_SOURCE_LANGUAGE),
                             targetLanguage = item.optString(KEY_TARGET_LANGUAGE),
                             timestamp = item.optLong(KEY_TIMESTAMP),
+                            favorite = item.optBoolean(KEY_FAVORITE),
                         )
                     )
                 }
@@ -41,6 +42,7 @@ class HistoryRepository(context: Context) {
                     put(KEY_SOURCE_LANGUAGE, entry.sourceLanguage)
                     put(KEY_TARGET_LANGUAGE, entry.targetLanguage)
                     put(KEY_TIMESTAMP, entry.timestamp)
+                    put(KEY_FAVORITE, entry.favorite)
                 }
             )
         }
@@ -55,5 +57,6 @@ class HistoryRepository(context: Context) {
         const val KEY_SOURCE_LANGUAGE = "sourceLanguage"
         const val KEY_TARGET_LANGUAGE = "targetLanguage"
         const val KEY_TIMESTAMP = "timestamp"
+        const val KEY_FAVORITE = "favorite"
     }
 }

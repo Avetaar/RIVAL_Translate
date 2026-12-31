@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Share
@@ -66,6 +67,7 @@ fun TranslateScreen(
     onClear: () -> Unit,
     onDownloadPacks: (List<String>) -> Unit,
     onOpenLanguages: () -> Unit,
+    onSaveWord: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalAuroraColors.current
@@ -194,6 +196,10 @@ fun TranslateScreen(
                 text = state.translatedText,
                 onCopy = { copyToClipboard(context, state.translatedText, strings.COPIED) },
                 onShare = { shareText(context, state.translatedText, strings.SHARE) },
+                onSaveWord = {
+                    onSaveWord()
+                    Toast.makeText(context, strings.WORD_SAVED, Toast.LENGTH_SHORT).show()
+                },
                 onSpeak = {
                     val spoken = speaker.speak(state.translatedText, state.targetLanguage)
                     if (!spoken) {
@@ -270,6 +276,7 @@ private fun OutputCard(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onSpeak: () -> Unit,
+    onSaveWord: () -> Unit,
 ) {
     val colors = LocalAuroraColors.current
     val enabled = text.isNotBlank()
@@ -287,6 +294,14 @@ private fun OutputCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.VolumeUp,
                     contentDescription = rivalStrings().SPEAK,
+                    tint = if (enabled) activeTint else idleTint,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            IconButton(onClick = onSaveWord, enabled = enabled, modifier = Modifier.size(34.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.BookmarkAdd,
+                    contentDescription = rivalStrings().SAVE_WORD,
                     tint = if (enabled) activeTint else idleTint,
                     modifier = Modifier.size(18.dp),
                 )

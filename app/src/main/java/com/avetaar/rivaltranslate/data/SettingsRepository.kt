@@ -29,6 +29,12 @@ class SettingsRepository(context: Context) {
 
     fun targetLanguage(): String = prefs.getString(KEY_TARGET_LANGUAGE, DEFAULT_TARGET) ?: DEFAULT_TARGET
 
+    fun onboardingDone(): Boolean = prefs.getBoolean(KEY_ONBOARDING, false)
+
+    fun saveOnboardingDone(done: Boolean) {
+        prefs.edit().putBoolean(KEY_ONBOARDING, done).apply()
+    }
+
     fun palette(): Int = prefs.getInt(KEY_PALETTE, 0)
 
     fun savePalette(value: Int) {
@@ -64,6 +70,7 @@ class SettingsRepository(context: Context) {
         const val PREFS_NAME = "RIVAL_Translate_settings"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_UI_LANGUAGE = "ui_language"
+        const val KEY_ONBOARDING = "onboarding_done"
         const val KEY_PALETTE = "palette"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_SOURCE_LANGUAGE = "source_language"

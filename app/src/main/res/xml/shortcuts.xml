@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival | Official Channel: https://t.me/RivalStudio -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="translate"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_translate"
+        android:shortcutLongLabel="@string/shortcut_translate">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.avetaar.rivaltranslate"
+            android:targetClass="com.avetaar.rivaltranslate.RIVAL_TranslateMainActivity">
+            <data android:scheme="rival" android:host="tab" android:path="/translate" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="languages"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_languages"
+        android:shortcutLongLabel="@string/shortcut_languages">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.avetaar.rivaltranslate"
+            android:targetClass="com.avetaar.rivaltranslate.RIVAL_TranslateMainActivity">
+            <data android:scheme="rival" android:host="tab" android:path="/languages" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="history"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_history"
+        android:shortcutLongLabel="@string/shortcut_history">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.avetaar.rivaltranslate"
+            android:targetClass="com.avetaar.rivaltranslate.RIVAL_TranslateMainActivity">
+            <data android:scheme="rival" android:host="tab" android:path="/history" />
+        </intent>
+    </shortcut>
+</shortcuts>

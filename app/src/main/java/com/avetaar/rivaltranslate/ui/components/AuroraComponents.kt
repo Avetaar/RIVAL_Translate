@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Language
@@ -255,11 +256,13 @@ private fun BottomBarItem(tab: RivalTab, active: Boolean, onClick: () -> Unit) {
         RivalTab.Translate -> rivalStrings().TAB_TRANSLATE
         RivalTab.Languages -> rivalStrings().TAB_LANGUAGES
         RivalTab.History -> rivalStrings().TAB_HISTORY
+        RivalTab.Tools -> rivalStrings().TAB_TOOLS
     }
     val icon: ImageVector = when (tab) {
         RivalTab.Translate -> Icons.Outlined.Translate
         RivalTab.Languages -> Icons.Outlined.Language
         RivalTab.History -> Icons.Outlined.History
+        RivalTab.Tools -> Icons.Outlined.Apps
     }
     val contentColor = if (active) colors.onAccent else colors.textSecondary
     Row(

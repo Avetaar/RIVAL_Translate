@@ -8,6 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.avetaar.rivaltranslate.data.HistoryRepository
 import com.avetaar.rivaltranslate.data.SettingsRepository
 import com.avetaar.rivaltranslate.data.ThemeMode
+import com.avetaar.rivaltranslate.data.VocabularyEntry
+import com.avetaar.rivaltranslate.data.VocabularyRepository
+import org.json.JSONArray
+import org.json.JSONObject
 import com.avetaar.rivaltranslate.data.TranslationEntry
 import com.avetaar.rivaltranslate.engine.LanguageCatalog
 import com.avetaar.rivaltranslate.ui.theme.RivalPalette
@@ -24,7 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class RivalTab { Translate, Languages, History }
+enum class RivalTab { Translate, Languages, History, Tools }
 
 data class AppUiState(
     val themeMode: ThemeMode = ThemeMode.Dark,
@@ -44,6 +48,8 @@ data class AppUiState(
     val uiLanguage: String = "ar",
     val palette: RivalPalette = RivalPalette.Lattice,
     val dynamicColor: Boolean = false,
+    val vocabulary: List<VocabularyEntry> = emptyList(),
+    val onboardingDone: Boolean = true,
 ) {
     val missingPacks: List<String>
         get() = listOf(sourceLanguage, targetLanguage).filter { it !in downloadedPacks }.distinct()
@@ -53,6 +59,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val settingsRepository = SettingsRepository(application)
     private val historyRepository = HistoryRepository(application)
+    private val vocabularyRepository = VocabularyRepository(application)
     private val packManager = LanguagePackManager()
     private val engine = MlKitTranslationEngine()
     private val detector = LanguageDetector()
@@ -74,6 +81,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             uiLanguage = settingsRepository.uiLanguage(),
             palette = RivalPalette.values().getOrElse(settingsRepository.palette()) { RivalPalette.Lattice },
             dynamicColor = settingsRepository.dynamicColor(),
+            vocabulary = vocabularyRepository.load(),
+            onboardingDone = settingsRepository.onboardingDone(),
         )
         refreshPacks()
     }
@@ -227,6 +236,148 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun toggleFavorite(timestamp: Long) {
+        val updated = _uiState.value.history.map {
+            if (it.timestamp == timestamp) it.copy(favorite = !it.favorite) else it
+        }
+        historyRepository.save(updated)
+        _uiState.update { it.copy(history = updated) }
+    }
+
+    fun deleteHistoryEntry(timestamp: Long) {
+        val updated = _uiState.value.history.filterNot { it.timestamp == timestamp }
+        historyRepository.save(updated)
+        _uiState.update { it.copy(history = updated) }
+    }
+
+    fun saveTranslationToVocabulary() {
+        val state = _uiState.value
+        val source = state.inputText.trim()
+        val target = state.translatedText.trim()
+        if (source.isEmpty() || target.isEmpty()) return
+        val exists = state.vocabulary.any {
+            it.sourceWord == source.take(MAX_WORD_LENGTH) &&
+                it.targetLanguage == state.targetLanguage &&
+                it.sourceLanguage == state.sourceLanguage
+        }
+        if (exists) return
+        val entry = VocabularyEntry(
+            sourceWord = source.take(MAX_WORD_LENGTH),
+            translatedWord = target.take(MAX_WORD_LENGTH),
+            sourceLanguage = state.sourceLanguage,
+            targetLanguage = state.targetLanguage,
+            timestamp = System.currentTimeMillis(),
+        )
+        val updated = (listOf(entry) + state.vocabulary).take(MAX_VOCABULARY)
+        vocabularyRepository.save(updated)
+        _uiState.update { it.copy(vocabulary = updated) }
+    }
+
+    fun deleteVocabularyEntry(timestamp: Long) {
+        val updated = _uiState.value.vocabulary.filterNot { it.timestamp == timestamp }
+        vocabularyRepository.save(updated)
+        _uiState.update { it.copy(vocabulary = updated) }
+    }
+
+    fun finishOnboarding(languages: List<String>) {
+        if (languages.isNotEmpty()) downloadPacks(languages)
+        settingsRepository.saveOnboardingDone(true)
+        _uiState.update { it.copy(onboardingDone = true) }
+    }
+
+    fun skipOnboarding() {
+        settingsRepository.saveOnboardingDone(true)
+        _uiState.update { it.copy(onboardingDone = true) }
+    }
+
+    suspend fun translateMany(texts: List<String>, source: String, target: String): List<String> {
+        if (texts.isEmpty()) return emptyList()
+        return withContext(Dispatchers.Default) {
+            texts.map { text -> runCatching { engine.translate(text, source, target) }.getOrDefault("") }
+        }
+    }
+
+    fun exportBackup(): String {
+        val state = _uiState.value
+        val root = JSONObject()
+        root.put("version", 1)
+        val history = JSONArray()
+        state.history.forEach { entry ->
+            history.put(
+                JSONObject().apply {
+                    put("sourceText", entry.sourceText)
+                    put("translatedText", entry.translatedText)
+                    put("sourceLanguage", entry.sourceLanguage)
+                    put("targetLanguage", entry.targetLanguage)
+                    put("timestamp", entry.timestamp)
+                    put("favorite", entry.favorite)
+                }
+            )
+        }
+        root.put("history", history)
+        val vocabulary = JSONArray()
+        state.vocabulary.forEach { entry ->
+            vocabulary.put(
+                JSONObject().apply {
+                    put("sourceWord", entry.sourceWord)
+                    put("translatedWord", entry.translatedWord)
+                    put("sourceLanguage", entry.sourceLanguage)
+                    put("targetLanguage", entry.targetLanguage)
+                    put("timestamp", entry.timestamp)
+                }
+            )
+        }
+        root.put("vocabulary", vocabulary)
+        return root.toString()
+    }
+
+    fun importBackup(json: String): Boolean {
+        return runCatching {
+            val root = JSONObject(json)
+            val historyArray = root.optJSONArray("history") ?: JSONArray()
+            val importedHistory = buildList {
+                for (index in 0 until historyArray.length()) {
+                    val item = historyArray.optJSONObject(index) ?: continue
+                    add(
+                        TranslationEntry(
+                            sourceText = item.optString("sourceText"),
+                            translatedText = item.optString("translatedText"),
+                            sourceLanguage = item.optString("sourceLanguage"),
+                            targetLanguage = item.optString("targetLanguage"),
+                            timestamp = item.optLong("timestamp"),
+                            favorite = item.optBoolean("favorite"),
+                        )
+                    )
+                }
+            }
+            val mergedHistory = (importedHistory + _uiState.value.history)
+                .distinctBy { it.timestamp to it.sourceText }
+                .take(MAX_HISTORY_ENTRIES)
+            historyRepository.save(mergedHistory)
+            val vocabularyArray = root.optJSONArray("vocabulary") ?: JSONArray()
+            val importedVocabulary = buildList {
+                for (index in 0 until vocabularyArray.length()) {
+                    val item = vocabularyArray.optJSONObject(index) ?: continue
+                    add(
+                        VocabularyEntry(
+                            sourceWord = item.optString("sourceWord"),
+                            translatedWord = item.optString("translatedWord"),
+                            sourceLanguage = item.optString("sourceLanguage"),
+                            targetLanguage = item.optString("targetLanguage"),
+                            timestamp = item.optLong("timestamp"),
+                        )
+                    )
+                }
+            }
+            val mergedVocabulary = (importedVocabulary + _uiState.value.vocabulary)
+                .distinctBy { it.sourceWord to it.targetLanguage }
+                .take(MAX_VOCABULARY)
+            vocabularyRepository.save(mergedVocabulary)
+            _uiState.update { it.copy(history = mergedHistory, vocabulary = mergedVocabulary) }
+            true
+        }.getOrDefault(false)
+    }
+
     fun clearHistory() {
         historyRepository.save(emptyList())
         _uiState.update { it.copy(history = emptyList()) }
@@ -342,5 +493,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         const val DEBOUNCE_MILLIS = 450L
         const val DETECT_DEBOUNCE_MILLIS = 250L
         const val MAX_HISTORY_ENTRIES = 60
+        const val MAX_WORD_LENGTH = 60
+        const val MAX_VOCABULARY = 300
     }
 }

@@ -8,4 +8,5 @@ data class TranslationEntry(
     val sourceLanguage: String,
     val targetLanguage: String,
     val timestamp: Long,
+    val favorite: Boolean = false,
 )

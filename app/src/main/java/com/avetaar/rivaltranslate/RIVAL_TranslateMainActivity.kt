@@ -28,18 +28,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.avetaar.rivaltranslate.ui.RivalStrings
 import com.avetaar.rivaltranslate.ui.components.AuroraBackdrop
 import com.avetaar.rivaltranslate.ui.components.AuroraBottomBar
 import com.avetaar.rivaltranslate.ui.components.AuroraSheet
 import com.avetaar.rivaltranslate.ui.components.AuroraTopBar
+import com.avetaar.rivaltranslate.ui.rivalStrings
 import com.avetaar.rivaltranslate.ui.screens.HistoryScreen
 import com.avetaar.rivaltranslate.ui.screens.LanguagePickerContent
 import com.avetaar.rivaltranslate.ui.screens.LanguagesScreen
+import com.avetaar.rivaltranslate.ui.screens.OnboardingScreen
 import com.avetaar.rivaltranslate.ui.screens.SettingsSheetContent
+import com.avetaar.rivaltranslate.ui.screens.ToolsScreen
 import com.avetaar.rivaltranslate.ui.screens.TranslateScreen
 import com.avetaar.rivaltranslate.ui.theme.RivalTranslateTheme
-import com.avetaar.rivaltranslate.ui.RivalStrings
-import com.avetaar.rivaltranslate.ui.rivalStrings
 
 class RIVAL_TranslateMainActivity : ComponentActivity() {
 
@@ -48,20 +50,39 @@ class RIVAL_TranslateMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleSharedText(intent)
+        handleIncomingIntent(intent)
         setContent { RIVAL_TranslateApp(viewModel) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleSharedText(intent)
+        handleIncomingIntent(intent)
     }
 
-    private fun handleSharedText(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-        viewModel.submitSharedText(text)
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+                viewModel.submitSharedText(text)
+            }
+            Intent.ACTION_PROCESS_TEXT -> {
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: return
+                viewModel.submitSharedText(text)
+            }
+            else -> {
+                val data = intent.data ?: return
+                if (data.scheme == "rival" && data.host == "tab") {
+                    when (data.lastPathSegment) {
+                        "languages" -> viewModel.selectTab(RivalTab.Languages)
+                        "history" -> viewModel.selectTab(RivalTab.History)
+                        "tools" -> viewModel.selectTab(RivalTab.Tools)
+                        else -> viewModel.selectTab(RivalTab.Translate)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -73,7 +94,19 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
     var showSettings by remember { mutableStateOf(false) }
     var pickerTarget by remember { mutableStateOf<PickerTarget?>(null) }
 
-    RivalTranslateTheme(themeMode = state.themeMode, palette = state.palette, dynamicColor = state.dynamicColor, uiLanguage = state.uiLanguage) {
+    RivalTranslateTheme(
+        themeMode = state.themeMode,
+        palette = state.palette,
+        dynamicColor = state.dynamicColor,
+        uiLanguage = state.uiLanguage,
+    ) {
+        if (!state.onboardingDone) {
+            OnboardingScreen(
+                onDownload = viewModel::downloadPacks,
+                onSkip = viewModel::skipOnboarding,
+            )
+            return@RivalTranslateTheme
+        }
         Box(Modifier.fillMaxSize()) {
             AuroraBackdrop {
                 Column(
@@ -109,6 +142,7 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                                 onClear = viewModel::clearInput,
                                 onDownloadPacks = viewModel::downloadPacks,
                                 onOpenLanguages = { viewModel.selectTab(RivalTab.Languages) },
+                                onSaveWord = viewModel::saveTranslationToVocabulary,
                             )
                             RivalTab.Languages -> LanguagesScreen(
                                 state = state,
@@ -119,6 +153,12 @@ fun RIVAL_TranslateApp(viewModel: AppViewModel) {
                             RivalTab.History -> HistoryScreen(
                                 state = state,
                                 onClear = viewModel::clearHistory,
+                                onToggleFavorite = viewModel::toggleFavorite,
+                                onDeleteEntry = viewModel::deleteHistoryEntry,
+                            )
+                            RivalTab.Tools -> ToolsScreen(
+                                state = state,
+                                viewModel = viewModel,
                             )
                         }
                     }
@@ -180,4 +220,5 @@ private fun tabSubtitle(tab: RivalTab, strings: RivalStrings): String = when (ta
     RivalTab.Translate -> strings.SUBTITLE_TRANSLATE
     RivalTab.Languages -> strings.SUBTITLE_LANGUAGES
     RivalTab.History -> strings.SUBTITLE_HISTORY
+    RivalTab.Tools -> strings.SUBTITLE_TOOLS
 }

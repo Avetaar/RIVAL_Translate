@@ -2,4 +2,8 @@
 <!-- © Rival — Avetaar | Developer: Avetaar | Telegram: @Avetaar | Team-Rights: Rival | Official Channel: https://t.me/RivalStudio -->
 <resources>
     <string name="app_name">مترجم رايفل</string>
+    <string name="shortcut_translate">ترجمة</string>
+    <string name="shortcut_languages">اللغات</string>
+    <string name="shortcut_history">السجل</string>
+    <string name="tile_label">مترجم رايفل</string>
 </resources>
