@@ -21,7 +21,14 @@ object UpdateChecker {
         return try {
             if (connection.responseCode != 200) return null
             val body = connection.inputStream.bufferedReader().use { it.readText() }
-            Regex("\"tag_name\"\s*:\s*\"v?([^\"]+)\"").find(body)?.groupValues?.getOrNull(1)
+            val marker = "\"tag_name\""
+            val markerIndex = body.indexOf(marker)
+            if (markerIndex < 0) return null
+            val afterMarker = body.substring(markerIndex + marker.length)
+            val firstQuote = afterMarker.indexOf('"')
+            val secondQuote = afterMarker.indexOf('"', firstQuote + 1)
+            if (firstQuote < 0 || secondQuote < 0) return null
+            afterMarker.substring(firstQuote + 1, secondQuote).removePrefix("v")
         } catch (error: Exception) {
             null
         } finally {
