@@ -61,7 +61,6 @@ jobs:
           name: RIVAL_Translate-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -70,9 +69,9 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           gh release delete "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
           cp app/build/outputs/apk/release/app-release.apk "RIVAL_Translate-${VERSION}.apk"
-          gh release create "$GITHUB_REF_NAME" "RIVAL_Translate-${VERSION}.apk" -R "$GITHUB_REPOSITORY"             --title "RIVAL_Translate ${VERSION} — مترجم رايفل"             --notes "RIVAL Translate ${VERSION} — offline on-device translator.
-Arabic/English interface, four display modes including AMOLED, three colour palettes and Material You, Tools tab (phrasebook, conversation mode, SRT files, vocabulary, statistics, backup, update check, OCR), voice input and speech output, advanced history, shortcuts, home widget, quick settings tile and PROCESS_TEXT.
-Signed APK (Android 8+). Developer: Avetaar — @Avetaar — https://t.me/RivalStudio"
-
-
-
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          RIVAL Translate — offline on-device translator.
+          Arabic/English interface, four display modes including AMOLED, three colour palettes and Material You, Tools tab (phrasebook, conversation mode, SRT files, vocabulary, statistics, backup, update check, OCR), voice input and speech output, advanced history, shortcuts, home widget, quick settings tile and PROCESS_TEXT.
+          Signed APK (Android 8+). Developer: Avetaar — @Avetaar — https://t.me/RivalStudio
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "RIVAL_Translate-${VERSION}.apk" -R "$GITHUB_REPOSITORY" --title "RIVAL_Translate ${VERSION} — مترجم رايفل" --notes-file "$RUNNER_TEMP/notes.md"
